@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vars-smoke-tests"
+version = "1.0.0"
+description = "VARS/AALP OpenSearch RAG Index & Workflow Smoke Test Framework"
+requires-python = ">=3.10"
+dependencies = [
+    "opensearch-py>=2.4",
+    "boto3>=1.34",
+    "pyyaml>=6.0",
+    "pytest>=8.0",
+    "pytest-html>=4.0",
+    "pytest-ordering>=0.6",
+    "langdetect>=1.0.9",
+    "tiktoken>=0.7",
+    "numpy>=1.26",
+    "requests>=2.31",
+    "pyarrow>=14.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.4",
+    "mypy>=1.10",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "must_have: Hard-gating tests that block index promotion",
+    "nice_to_have: Non-blocking observability tests",
+    "infra: Infrastructure pre-flight checks (A1-A12)",
+    "index: OpenSearch RAG index validation (tests 1-28)",
+    "requires_manifest: Tests that need the chunker manifest",
+    "requires_embedding_client: Tests that need to call the embedding model",
+]
+addopts = "-v --tb=short"

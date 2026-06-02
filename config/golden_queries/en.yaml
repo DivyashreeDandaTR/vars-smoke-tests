@@ -1,0 +1,12 @@
+# Golden query set for English
+# Each entry: query text + expected relevant source_doc_id(s)
+# Used by tests 17 (Recall@10, MRR@10) and 27 (hybrid comparison)
+
+queries: []
+  # - query: "summary judgment standard federal court"
+  #   relevant_doc_ids:
+  #     - "case-2024-NY-44219"
+  #     - "case-2023-CA-12345"
+  # - query: "breach of fiduciary duty elements"
+  #   relevant_doc_ids:
+  #     - "case-2024-TX-98765"

@@ -1,0 +1,8 @@
+# Cross-lingual golden queries (test 18)
+# Query in language A, expect relevant doc in language B
+queries: []
+  # - query: "civil liability damages"
+  #   query_language: "en"
+  #   relevant_doc_ids:
+  #     - "case-2024-QC-11111"
+  #   expected_language: "fr"

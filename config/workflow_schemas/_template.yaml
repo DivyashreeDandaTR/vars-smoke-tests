@@ -1,0 +1,50 @@
+# Workflow Run Config Template — used by data integrity tests (B1-B7)
+#
+# Copy this file for each workflow run:
+#   cp config/workflow_schemas/_template.yaml config/workflow_schemas/case_passage_2026-05-01.yaml
+#
+# Then pass it to pytest:
+#   pytest tests/data_integrity/ --environment=qa --workflow-config=config/workflow_schemas/case_passage_2026-05-01.yaml
+
+workflow: ""               # e.g. case-passage, statute-workflow, regulation-passage
+run_date: ""               # e.g. 2026-05-01
+
+# B1 — Spark job output: non-empty rows + expected schema columns
+spark_output:
+  bucket: ""               # S3 bucket containing Spark job Parquet output
+  prefix: ""               # S3 prefix (e.g. output/case-passage/2026-05-01/passages/)
+  expected_columns:        # All columns that must appear in the Parquet schema
+    - doc_guid
+    - passage_text
+    - passage_embedding
+    - lang
+    # - source_doc_id
+    # - case_id
+
+# B2 / B3 — Delta compare output: adds/, updates/, deletes/ subfolders + combined count
+delta_compare:
+  bucket: ""               # S3 bucket for delta compare output
+  prefix: ""               # S3 prefix (e.g. output/case-passage/2026-05-01/delta/)
+
+combined_output:
+  bucket: ""               # S3 bucket for combined output (defaults to delta_compare.bucket if blank)
+  prefix: ""               # S3 prefix (e.g. output/case-passage/2026-05-01/combined/)
+
+# B4 — Batch Transform embeddings
+batch_transform:
+  bucket: ""               # S3 bucket for Batch Transform Parquet output
+  prefix: ""               # S3 prefix (e.g. output/case-passage/2026-05-01/embeddings/)
+  embedding_field: "passage_embedding"
+  embedding_dimension: 768
+
+# B5 / B6 — OpenSearch counts (pre-load and post-load)
+opensearch:
+  index_name: ""           # OpenSearch index name to query
+  secret_name: ""          # Secrets Manager secret containing host/username/password
+  staged_record_count: 0   # B5: total records staged for load (from Spark output count)
+  expected_doc_count: 0    # B6: expected total docs in index after load completes
+
+# B7 — Master copy
+master_copy:
+  bucket: ""               # S3 bucket for master/golden copy
+  prefix: ""               # S3 prefix (e.g. output/case-passage/master/2026-05-01/)

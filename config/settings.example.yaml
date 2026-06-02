@@ -1,0 +1,126 @@
+# settings.example.yaml — template for config/settings.yaml
+#
+# Copy this file:
+#   cp config/settings.example.yaml config/settings.yaml
+# Then fill in the placeholder values for your environment.
+# config/settings.yaml is gitignored and must never be committed.
+
+environments:
+  qa:
+    opensearch:
+      # Credentials retrieved from AWS Secrets Manager at runtime.
+      secret_manager_name: "<account-prefix>/aiacceleration/qa/open-search-secret"
+      use2_secret_manager_name: "<account-prefix>/aiacceleration/qa/open-search-secret-use2"
+      host: ""
+      port: 443
+      use_ssl: true
+      verify_certs: true
+    aws:
+      region: "us-east-1"
+      s3_temp_bucket: "<account-prefix>-edge-temp-qa-use1"
+      s3_output_bucket: "<account-prefix>-edge-qa-use1"
+    sagemaker:
+      embedder_model: "<sagemaker-model-name>"
+      vector_model: "<sagemaker-vector-model-name>"
+      endpoint_name: ""
+    emr:
+      ami_lambda_name: "<account-prefix>-get-latest-golden-ami-qa-use1"
+      bootstrap:
+        scripts:
+          - "s3://<bootstrap-bucket>/bootstrap/emr-bootstrap-v3.sh"
+          - "s3://<bootstrap-bucket>/bootstrap/marco_bootstrap.sh"
+      code:
+        bucket: "<artifact-bucket>"
+        jar_key: "project/ai-acceleration/cicd/main/<jar-name>.jar"
+        python_package_prefix: "project/ai-acceleration/cicd/main/<version>"
+        driver_scripts:
+          - "project/ai-acceleration/cicd/main/<version>/create_cases_passage_driver.py"
+      iam:
+        emr_role_name: "<account-prefix>-emr-role-qa-use1"
+        ec2_instance_role_name: "<account-prefix>-ec2-instance-role-qa-use1"
+      subnets:
+        - "subnet-<id1>"
+        - "subnet-<id2>"
+      sagemaker_models:
+        - "<SagemakerBatchTransformModel-id>"
+      ecr_images:
+        - repository: ""
+          tag: ""
+          registry_id: ""
+      metadata_paths:
+        - "s3://<temp-bucket>/ai-acceleration/output/persisted_synopses_indexes/metadata.json"
+        - "s3://<temp-bucket>/ai-acceleration/output/persisted_opinions_indexes/metadata.json"
+        - "s3://<temp-bucket>/ai-acceleration/output/persisted_footnotes_indexes/metadata.json"
+        - "s3://<temp-bucket>/ai-acceleration/output/persisted_headnotes_indexes/metadata.json"
+      lambdas:
+        read_json: "<account-prefix>-aws-shared-big-data-resources-read-json-qa-use1"
+        activity_result_sender: "<account-prefix>-scheduling-activity-result-message-sender-qa-use1"
+    orchestrator:
+      novus_endpoint: ""
+      step_functions:
+        case_keycite_metadata_arn: "arn:aws:states:us-east-1:<account-id>:stateMachine:<account-prefix>-aiacceleration-case-metadata-qa-use1"
+        case_keycite_passage_arn: "arn:aws:states:us-east-1:<account-id>:stateMachine:<account-prefix>-aiacceleration-case-passage-qa-use1"
+        statute_passage_arn: "arn:aws:states:us-east-1:<account-id>:stateMachine:<account-prefix>-legalpublish-aiacceleration-statute-passage-workflow-qa-use1"
+        statute_metadata_arn: "arn:aws:states:us-east-1:<account-id>:stateMachine:<account-prefix>-aiacceleration-statute-metadata-qa-use1"
+        regulation_passage_arn: "arn:aws:states:us-east-1:<account-id>:stateMachine:<account-prefix>-legalpublish-aiacceleration-regulation-passage-workflow-qa-use1"
+        regulation_metadata_arn: "arn:aws:states:us-east-1:<account-id>:stateMachine:<account-prefix>-aiacceleration-regulation-metadata-qa-use1"
+
+  prod:
+    opensearch:
+      secret_manager_name: "<account-prefix>/aiacceleration/prod/open-search-secret"
+      use2_secret_manager_name: "<account-prefix>/aiacceleration/prod/open-search-secret-use2"
+      host: ""
+      port: 443
+      use_ssl: true
+      verify_certs: true
+    aws:
+      region: "us-east-1"
+      s3_temp_bucket: "<account-prefix>-edge-temp-prod-use1"
+      s3_output_bucket: "<account-prefix>-edge-prod-use1"
+    sagemaker:
+      embedder_model: "<sagemaker-model-name>"
+      vector_model: "<sagemaker-vector-model-name>"
+      endpoint_name: ""
+    emr:
+      ami_lambda_name: "<account-prefix>-get-latest-golden-ami-prod-use1"
+      bootstrap:
+        scripts:
+          - "s3://<bootstrap-bucket>/bootstrap/emr-bootstrap-v3.sh"
+          - "s3://<bootstrap-bucket>/bootstrap/cp_materia_nltk_emr712.sh"
+      code:
+        bucket: "<artifact-bucket>"
+        jar_key: ""
+        python_package_prefix: ""
+        driver_scripts: []
+      iam:
+        emr_role_name: ""
+        ec2_instance_role_name: ""
+      subnets: []
+      sagemaker_models:
+        - ""
+      ecr_images:
+        - repository: ""
+          tag: ""
+          registry_id: ""
+      metadata_paths: []
+      lambdas:
+        read_json: ""
+        activity_result_sender: ""
+    orchestrator:
+      novus_endpoint: ""
+      step_functions:
+        case_keycite_metadata_arn: ""
+        case_keycite_passage_arn: ""
+        statute_passage_arn: ""
+        statute_metadata_arn: ""
+        regulation_passage_arn: ""
+        regulation_metadata_arn: ""
+
+defaults:
+  sampling:
+    random_sample_size: 500
+    self_recall_sample_size: 20
+    round_trip_sample_size: 50
+  thresholds:
+    count_tolerance: 0.999
+    self_recall_floor: 0.95

@@ -1,0 +1,51 @@
+index_name: ""
+alias: ""
+
+required_fields:
+  passage_text:
+    type: "text"
+  passage_embedding:
+    type: "knn_vector"
+    dimension: 768
+    space_type: "l2"
+  doc_guid:
+    type: "keyword"
+  source_doc_id:
+    type: "keyword"
+  lang:
+    type: "keyword"
+  case_id:
+    type: "keyword"
+  opinion_id:
+    type: "keyword"
+  section:
+    type: "keyword"
+  paragraph_number:
+    type: "integer"
+
+metadata_fields:
+  - "source_doc_id"
+  - "case_id"
+  - "opinion_id"
+  - "section"
+  - "paragraph_number"
+  - "lang"
+
+hnsw:
+  m: 16
+  ef_construction: 256
+
+languages:
+  fr:
+    analyzer: "french"
+  en:
+    analyzer: "standard"
+
+embedding_model:
+  context_window: 512
+  tokenizer: "cl100k_base"
+
+filter_validations: {}
+expected_language_distribution:
+  fr: 0.90
+  en: 0.10

@@ -1,0 +1,69 @@
+# Index Schema Template
+# Copy this file and fill in values for each new index.
+
+index_name: ""                    # OpenSearch index name (e.g., cases_synopsis_paras_2026-05-01)
+alias: ""                        # Production alias (e.g., cases_synopsis_paras_v2)
+
+required_fields:
+  passage_text:
+    type: "text"
+  passage_embedding:
+    type: "knn_vector"
+    dimension: 768
+    space_type: "l2"              # l2, cosinesimil, or innerproduct
+  doc_guid:
+    type: "keyword"
+  source_doc_id:
+    type: "keyword"
+  lang:
+    type: "keyword"
+  # Add content-type-specific fields below:
+  # case_id:
+  #   type: "keyword"
+  # opinion_id:
+  #   type: "keyword"
+
+metadata_fields:
+  - "source_doc_id"
+  - "lang"
+  # - "case_id"
+  # - "opinion_id"
+  # - "section"
+  # - "paragraph_number"
+
+hnsw:
+  m: 16
+  ef_construction: 256
+
+languages:
+  en:
+    analyzer: "standard"
+  # fr:
+  #   analyzer: "french"
+  # ja:
+  #   analyzer: "kuromoji"
+  # zh:
+  #   analyzer: "smartcn"
+  # ar:
+  #   analyzer: "arabic"
+
+embedding_model:
+  context_window: 512             # Max tokens the embedding model accepts
+  tokenizer: "cl100k_base"       # tiktoken encoding name
+
+# Expected counts for filter validation tests (test 24-25)
+filter_validations:
+  # term_filter:
+  #   field: "case_id"
+  #   value: "case-2024-NY-44219"
+  #   expected_count: 47
+  # date_range_filter:
+  #   field: "date_filed"
+  #   gte: "2024-01-01"
+  #   lte: "2024-12-31"
+  #   expected_count: 15000
+
+# Expected language distribution (test 7)
+expected_language_distribution:
+  # en: 0.85
+  # fr: 0.15

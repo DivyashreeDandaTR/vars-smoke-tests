@@ -1,0 +1,22 @@
+__pycache__/
+*.pyc
+*.egg-info/
+dist/
+build/
+.eggs/
+reports/*.json
+reports/*.html
+.env
+*.env
+.venv/
+venv/
+.pytest_cache/
+
+# Real environment configs — contain internal AWS account IDs, ARNs, subnet IDs.
+# Copy settings.example.yaml → settings.yaml and fill in your environment values.
+config/settings.yaml
+
+# Populated workflow-run schemas — contain bucket paths and S3 prefixes for specific runs.
+# Keep only _template.yaml; gitignore everything else under workflow_schemas/.
+config/workflow_schemas/*.yaml
+!config/workflow_schemas/_template.yaml

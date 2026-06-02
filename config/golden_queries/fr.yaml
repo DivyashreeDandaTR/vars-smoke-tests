@@ -1,0 +1,5 @@
+# Golden query set for French (Canada French index)
+queries: []
+  # - query: "responsabilité civile dommages-intérêts"
+  #   relevant_doc_ids:
+  #     - "case-2024-QC-11111"
