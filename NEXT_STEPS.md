@@ -87,16 +87,16 @@ Then run the full suite against prod:
 
 ---
 
-## 5. Implement Phase 2 nice-to-have tests
+## 5. ~~Implement Phase 2 nice-to-have tests~~ DONE
 
-All tests in `tests/nice_to_have/` are stubbed with `pytest.mark.skip(reason="Phase 2")`.
+All 19 nice-to-have tests (D1-D5, E1-E4, F1-F3, G1-G7) are **fully implemented** in `tests/nice_to_have/test_nice_to_have.py`. They skip gracefully when their config dependencies are missing — populate the `nice_to_have` section in `config/settings.yaml` to enable them.
 
-| Group | Tests | What they cover |
-|-------|-------|-----------------|
-| D | D1–D4 | EC2 instance type availability, SageMaker quota, S3 lifecycle policies, VPC endpoint limits |
-| E | E1–E3 | Cross-workflow consistency (doc GUIDs, embedding dimensions, metadata field alignment) |
-| F | F1–F3 | Disaster recovery — rollback copy integrity, delta idempotency, partial-load recovery |
-| G | G1–G7 | Content validation — passage length distribution, null rates, language detection, citation format |
+| Group | Tests | Status |
+|-------|-------|--------|
+| D | D1-D5 | Implemented: EC2 instance types, SageMaker quota, S3 lifecycle, EMR cost, Spark partitions |
+| E | E1-E4 | Implemented: OS index consistency, bootstrap versions, correlation ID, S3 cleanup |
+| F | F1-F3 | Implemented: rollback artifacts, master copy integrity, GCS notification retry |
+| G | G1-G7 | Implemented: PK uniqueness, embedding dims, null passage_text, RAS buckets, LLM proxy, GCS, report recipients |
 
 ---
 

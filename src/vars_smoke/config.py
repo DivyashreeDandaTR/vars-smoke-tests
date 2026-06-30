@@ -94,14 +94,41 @@ class SmokeTestConfig:
         return self.schema.get("embedding_model", {})
 
     @property
+    def has_embeddings(self) -> bool:
+        return any(
+            spec.get("type") in ("knn_vector", "knn_vector_field")
+            for spec in self.required_fields.values()
+        )
+
+    @property
+    def has_passage_text(self) -> bool:
+        return "passage_text" in self.required_fields
+
+    @property
+    def embedding_field_name(self) -> str:
+        for name, spec in self.required_fields.items():
+            if spec.get("type") in ("knn_vector", "knn_vector_field"):
+                return name
+        return "passage_embedding"
+
+    @property
+    def _embedding_field_spec(self) -> dict:
+        for spec in self.required_fields.values():
+            if spec.get("type") in ("knn_vector", "knn_vector_field"):
+                return spec
+        return {}
+
+    @property
     def embedding_dimension(self) -> int:
-        emb = self.required_fields.get("passage_embedding", {})
-        return emb.get("dimension", 768)
+        return self._embedding_field_spec.get("dimension", 768)
 
     @property
     def space_type(self) -> str:
-        emb = self.required_fields.get("passage_embedding", {})
-        return emb.get("space_type", "l2")
+        return self._embedding_field_spec.get("space_type", "l2")
+
+    @property
+    def source_doc_id_field(self) -> str:
+        return self.schema.get("source_doc_id_field", "source_doc_id")
 
     @property
     def expected_language_distribution(self) -> dict[str, float]:

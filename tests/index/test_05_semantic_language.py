@@ -8,7 +8,7 @@ from langdetect import detect, LangDetectException
 
 from vars_smoke.config import load_golden_queries
 
-pytestmark = [pytest.mark.index, pytest.mark.must_have]
+pytestmark = [pytest.mark.index, pytest.mark.must_have, pytest.mark.run(order=7)]
 
 
 def _compute_recall_at_k(results_doc_ids: list[str], relevant_doc_ids: list[str], k: int = 10) -> float:
@@ -31,6 +31,8 @@ class TestSemanticLanguage:
 
     def test_17_golden_recall_and_mrr_per_language(self, os_client, os_index, config):
         """Test 17: Every declared language clears per_language_recall_floor and mrr_floor."""
+        if not config.has_passage_text:
+            pytest.skip("No passage_text field configured in schema")
         recall_floor = config.threshold("per_language_recall_floor")
         mrr_floor = config.threshold("mrr_floor")
         failures = []
@@ -45,11 +47,11 @@ class TestSemanticLanguage:
             for q in queries:
                 body = {
                     "query": {"match": {"passage_text": q["query"]}},
-                    "_source": ["source_doc_id"],
+                    "_source": [config.source_doc_id_field],
                     "size": 10,
                 }
                 resp = os_client.search(os_index, body, size=10)
-                result_ids = [h["_source"].get("source_doc_id", "") for h in resp["hits"]["hits"]]
+                result_ids = [h["_source"].get(config.source_doc_id_field, "") for h in resp["hits"]["hits"]]
                 relevant_ids = q.get("relevant_doc_ids", [])
 
                 recalls.append(_compute_recall_at_k(result_ids, relevant_ids))
@@ -72,6 +74,8 @@ class TestSemanticLanguage:
 
     def test_18_cross_lingual_alignment(self, os_client, os_index, config):
         """Test 18: Query in language A retrieves relevant document in language B."""
+        if not config.has_passage_text:
+            pytest.skip("No passage_text field configured in schema")
         queries = load_golden_queries("cross_lingual")
         if not queries:
             pytest.skip("No cross-lingual golden queries configured")
@@ -80,11 +84,11 @@ class TestSemanticLanguage:
         for q in queries:
             body = {
                 "query": {"match": {"passage_text": q["query"]}},
-                "_source": ["source_doc_id"],
+                "_source": [config.source_doc_id_field],
                 "size": 10,
             }
             resp = os_client.search(os_index, body, size=10)
-            result_ids = [h["_source"].get("source_doc_id", "") for h in resp["hits"]["hits"]]
+            result_ids = [h["_source"].get(config.source_doc_id_field, "") for h in resp["hits"]["hits"]]
             relevant_ids = q.get("relevant_doc_ids", [])
 
             if any(rid in result_ids for rid in relevant_ids):
@@ -97,6 +101,8 @@ class TestSemanticLanguage:
 
     def test_19_language_detector_agrees_with_lang_field(self, sampled_chunks, config):
         """Test 19: langdetect on passage_text agrees with lang field. Disagreement < 5%."""
+        if not config.has_passage_text:
+            pytest.skip("No passage_text field configured in schema")
         tolerance = config.threshold("lang_detect_disagreement_tolerance")
         disagreements = 0
         checked = 0

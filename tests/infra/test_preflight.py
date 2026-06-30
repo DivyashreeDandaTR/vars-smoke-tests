@@ -12,7 +12,7 @@ import requests as http_requests
 
 from vars_smoke.clients.aws_client import AWSClient
 
-pytestmark = [pytest.mark.infra, pytest.mark.must_have]
+pytestmark = [pytest.mark.infra, pytest.mark.must_have, pytest.mark.run(order=0)]
 
 
 def _parse_s3_uri(uri: str) -> tuple[str, str]:

@@ -1,0 +1,105 @@
+index_name: "anz_au_judgment_dr_passage_2026-06-03"
+alias: "anz_au_judgment_dr_passage_v1"
+
+required_fields:
+  passage_text:
+    type: "text"
+  embedding:
+    type: "knn_vector"
+    dimension: 768
+    space_type: "innerproduct"
+  doc_guid:
+    type: "text"
+  id:
+    type: "text"
+  collection_name:
+    type: "text"
+  source:
+    type: "text"
+  title:
+    type: "text"
+  court:
+    type: "text"
+  court_rank:
+    type: "text"
+  decided_date:
+    type: "text"
+  decided_date_formatted:
+    type: "date"
+  legacy_id:
+    type: "text"
+  doc_family_guid:
+    type: "text"
+  docket_number:
+    type: "text"
+  document_status:
+    type: "text"
+  file_date:
+    type: "text"
+  published_date:
+    type: "text"
+  masked_text:
+    type: "text"
+  indexed_xpaths:
+    type: "text"
+  xpaths:
+    type: "text"
+  section_texts:
+    type: "text"
+  source_pub_id:
+    type: "text"
+  royalty_code:
+    type: "text"
+  md_flag_color_code:
+    type: "text"
+  normalized_jurisdictions:
+    type: "text"
+  has_catchphrase_blocks:
+    type: "boolean"
+  is_authorised:
+    type: "boolean"
+  is_high_court_transcript:
+    type: "boolean"
+  is_westlaw:
+    type: "boolean"
+  red_flag:
+    type: "boolean"
+  citations:
+    type: "object"
+  jurisdictions:
+    type: "object"
+  parallel_cite:
+    type: "object"
+  primary_cite:
+    type: "object"
+  quick_check_text:
+    type: "object"
+
+metadata_fields:
+  - "doc_guid"
+  - "doc_family_guid"
+  - "collection_name"
+  - "source"
+  - "title"
+  - "court"
+  - "court_rank"
+  - "decided_date"
+  - "decided_date_formatted"
+  - "document_status"
+  - "is_westlaw"
+
+hnsw:
+  m: 16
+  ef_construction: 512
+
+languages:
+  en:
+    analyzer: "standard"
+
+embedding_model:
+  context_window: 512
+  tokenizer: "cl100k_base"
+
+filter_validations: {}
+expected_language_distribution:
+  en: 1.0

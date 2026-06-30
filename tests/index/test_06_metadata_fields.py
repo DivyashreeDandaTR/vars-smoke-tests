@@ -5,7 +5,7 @@ filter queries against it actually work.
 """
 import pytest
 
-pytestmark = [pytest.mark.index, pytest.mark.must_have]
+pytestmark = [pytest.mark.index, pytest.mark.must_have, pytest.mark.run(order=8)]
 
 
 class TestMetadataFields:
@@ -68,12 +68,12 @@ class TestMetadataFields:
         )
 
     @pytest.mark.requires_manifest
-    def test_23_no_orphan_chunks(self, os_client, os_index, require_manifest):
+    def test_23_no_orphan_chunks(self, os_client, os_index, config, require_manifest):
         """Test 23: Every chunk's source_doc_id resolves to a real entry in the manifest."""
         manifest = require_manifest
         manifest_ids = manifest.all_source_doc_ids()
 
-        index_ids = os_client.scroll_all_field_values(os_index, "source_doc_id")
+        index_ids = os_client.scroll_all_field_values(os_index, config.source_doc_id_field)
 
         orphans = index_ids - manifest_ids
         assert len(orphans) == 0, (
@@ -143,8 +143,8 @@ class TestMetadataFields:
             vector = require_embedding_client.embed(q["query"])
             relevant_ids = q.get("relevant_doc_ids", [])
 
-            results = os_client.knn_search(os_index, "passage_embedding", vector, k=10)
-            result_ids = [h["_source"].get("source_doc_id", "") for h in results["hits"]["hits"]]
+            results = os_client.knn_search(os_index, config.embedding_field_name, vector, k=10)
+            result_ids = [h["_source"].get(config.source_doc_id_field, "") for h in results["hits"]["hits"]]
 
             if any(rid in result_ids for rid in relevant_ids):
                 hits += 1

@@ -1,0 +1,95 @@
+index_name: "br_juris_passage_2025-11-14"
+alias: "br_juris_passage_v1"
+source_doc_id_field: "doc_guid"
+
+required_fields:
+  passage_text:
+    type: "text"
+  embedding:
+    type: "knn_vector"
+    dimension: 768
+    space_type: "innerproduct"
+  doc_guid:
+    type: "text"
+  id:
+    type: "text"
+  collection_name:
+    type: "text"
+  source:
+    type: "text"
+  title:
+    type: "text"
+  language:
+    type: "text"
+  legacy_id:
+    type: "text"
+  fecha_fin:
+    type: "text"
+  fecha_inicio:
+    type: "text"
+  ic_lista_inicial:
+    type: "text"
+  indexed_xpaths:
+    type: "text"
+  info_type:
+    type: "text"
+  masked_text:
+    type: "text"
+  original:
+    type: "text"
+  original_enforcement_date:
+    type: "text"
+  primera_hora_date:
+    type: "text"
+  prism_clipdate:
+    type: "text"
+  product_list:
+    type: "text"
+  publication_date:
+    type: "text"
+  royalty_code:
+    type: "text"
+  rt_ic_lista_inicial:
+    type: "text"
+  section_texts:
+    type: "text"
+  tem_fiscal_ic_lista_inicial:
+    type: "text"
+  toc_views:
+    type: "text"
+  version_flag:
+    type: "text"
+  xpaths:
+    type: "text"
+  metadoc:
+    type: "object"
+  result_list:
+    type: "object"
+  wf_info:
+    type: "object"
+
+metadata_fields:
+  - "doc_guid"
+  - "collection_name"
+  - "source"
+  - "title"
+  - "language"
+  - "info_type"
+  - "publication_date"
+  - "royalty_code"
+
+hnsw:
+  m: 16
+  ef_construction: 512
+
+languages:
+  pt:
+    analyzer: "brazilian"
+
+embedding_model:
+  context_window: 512
+  tokenizer: "cl100k_base"
+
+filter_validations: {}
+expected_language_distribution:
+  pt: 1.0

@@ -14,7 +14,7 @@ import requests as http_requests
 
 from vars_smoke.clients.aws_client import AWSClient
 
-pytestmark = [pytest.mark.must_have]
+pytestmark = [pytest.mark.must_have, pytest.mark.run(order=2)]
 
 
 # ---------------------------------------------------------------------------

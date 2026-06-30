@@ -1,0 +1,57 @@
+index_name: "checkpoint_1040_deskbook_2024_passage_2024-12-16"
+alias: "checkpoint_1040_deskbook_2024_passage_v1"
+
+required_fields:
+  content:
+    type: "text"
+  embedding:
+    type: "knn_vector"
+    dimension: 1536
+    space_type: "innerproduct"
+  id:
+    type: "text"
+  guid:
+    type: "text"
+  source_id:
+    type: "text"
+  title:
+    type: "text"
+  chapter_name:
+    type: "text"
+  part_name:
+    type: "text"
+  section_name:
+    type: "text"
+  section_type:
+    type: "text"
+  title_anchor_tags:
+    type: "text"
+  titles_from_html:
+    type: "text"
+  page_number:
+    type: "long"
+
+metadata_fields:
+  - "guid"
+  - "source_id"
+  - "title"
+  - "chapter_name"
+  - "part_name"
+  - "section_name"
+  - "page_number"
+
+hnsw:
+  m: 8
+  ef_construction: 64
+
+languages:
+  en:
+    analyzer: "standard"
+
+embedding_model:
+  context_window: 512
+  tokenizer: "cl100k_base"
+
+filter_validations: {}
+expected_language_distribution:
+  en: 1.0

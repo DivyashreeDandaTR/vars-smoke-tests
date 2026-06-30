@@ -27,14 +27,21 @@ class OpenSearchClient:
         user = config.os_user
         password = config.os_password
 
-        if not user or not password:
-            user, password = cls._get_credentials_from_secrets_manager(
+        if not user or not password or not host:
+            secret = cls._get_secret(
                 config.os_secret_name,
                 config.settings.get("aws", {}).get("region", "us-east-1"),
             )
-
-        if not host:
-            raise ValueError("OpenSearch host not configured. Set OPENSEARCH_HOST env var or config.")
+            if not user or not password:
+                user = secret.get("username") or secret["user"]
+                password = secret["password"]
+            if not host:
+                host_names = secret.get("hostNames", [])
+                if host_names:
+                    raw = host_names[0]
+                    host = raw.replace("https://", "").replace("http://", "").rstrip("/")
+                else:
+                    raise ValueError("OpenSearch host not configured. Set OPENSEARCH_HOST env var or config.")
 
         return cls(
             host=host,
@@ -46,13 +53,12 @@ class OpenSearchClient:
         )
 
     @staticmethod
-    def _get_credentials_from_secrets_manager(secret_name: str, region: str) -> tuple[str, str]:
+    def _get_secret(secret_name: str, region: str) -> dict:
         import boto3
 
         client = boto3.client("secretsmanager", region_name=region)
         resp = client.get_secret_value(SecretId=secret_name)
-        secret = json.loads(resp["SecretString"])
-        return secret["username"], secret["password"]
+        return json.loads(resp["SecretString"])
 
     def cluster_health(self) -> dict:
         return self._client.cluster.health()
