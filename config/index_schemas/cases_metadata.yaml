@@ -1,0 +1,83 @@
+index_name: "cases_metadata_2026-03-03"
+alias: "cases_metadata_v3,cases_metadata_v4"
+
+required_fields:
+  doc_guid:
+    type: "text"
+  collection_name:
+    type: "text"
+  title:
+    type: "text"
+  short_title:
+    type: "text"
+  court_line:
+    type: "text"
+  court_line_code:
+    type: "text"
+  courtline_code:
+    type: "text"
+  court_year:
+    type: "text"
+  court_level_code:
+    type: "integer"
+  decided_date:
+    type: "text"
+  firstline_cite:
+    type: "text"
+  cites:
+    type: "text"
+  legacy_id:
+    type: "text"
+  royalty_id:
+    type: "text"
+  fermi_juris:
+    type: "text"
+  practice_areas:
+    type: "text"
+  opinion_block_words:
+    type: "long"
+  is_reported:
+    type: "boolean"
+  red_flag:
+    type: "boolean"
+  yellow_flag:
+    type: "boolean"
+  is_orange_warning:
+    type: "boolean"
+  is_pro_se:
+    type: "boolean"
+  cited_authorities:
+    type: "object"
+  citing_references:
+    type: "object"
+  cocite_docs:
+    type: "object"
+  doc_summary:
+    type: "object"
+  jurisdiction_levels:
+    type: "object"
+  key_numbers:
+    type: "object"
+  severest_negative_treatment:
+    type: "object"
+
+metadata_fields:
+  - "doc_guid"
+  - "collection_name"
+  - "title"
+  - "court_line_code"
+  - "decided_date"
+  - "is_reported"
+
+hnsw: {}
+
+languages:
+  en:
+    analyzer: "standard"
+
+embedding_model:
+  context_window: 512
+  tokenizer: "cl100k_base"
+
+filter_validations: {}
+expected_language_distribution: {}

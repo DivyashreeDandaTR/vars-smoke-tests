@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AALP Smoke Test Framework — Full Report</title>
+<style>
+  :root {
+    --primary: #1a365d;
+    --accent: #2b6cb0;
+    --success: #276749;
+    --warning: #975a16;
+    --danger: #c53030;
+    --bg: #f7fafc;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #2d3748;
+    --muted: #718096;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  h1 { color: var(--primary); font-size: 1.8rem; margin-bottom: 0.5rem; }
+  h2 { color: var(--primary); font-size: 1.4rem; margin: 2rem 0 1rem; border-bottom: 2px solid var(--accent); padding-bottom: 0.3rem; }
+  h3 { color: var(--accent); font-size: 1.1rem; margin: 1.5rem 0 0.5rem; }
+  .subtitle { color: var(--muted); font-size: 0.95rem; margin-bottom: 2rem; }
+  .meta-row { display: flex; gap: 2rem; flex-wrap: wrap; margin-bottom: 2rem; }
+  .meta-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.5rem;
+    flex: 1;
+    min-width: 200px;
+    text-align: center;
+  }
+  .meta-card .number { font-size: 2rem; font-weight: 700; color: var(--accent); }
+  .meta-card .label { font-size: 0.85rem; color: var(--muted); }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--card);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    margin-bottom: 1.5rem;
+    font-size: 0.88rem;
+  }
+  th {
+    background: var(--primary);
+    color: white;
+    padding: 0.6rem 0.8rem;
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  td {
+    padding: 0.5rem 0.8rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:nth-child(even) { background: #f8fafc; }
+  tr:hover { background: #edf2f7; }
+  .badge {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  .badge-must { background: #fed7d7; color: var(--danger); }
+  .badge-nice { background: #fefcbf; color: var(--warning); }
+  .badge-exact { background: #c6f6d5; color: var(--success); }
+  .badge-partial { background: #fefcbf; color: var(--warning); }
+  .badge-equiv { background: #bee3f8; color: var(--accent); }
+  .badge-complete { background: #c6f6d5; color: var(--success); }
+  .badge-missing { background: #fed7d7; color: var(--danger); }
+  .badge-skip { background: #e2e8f0; color: var(--muted); }
+  .section-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .gap-item {
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .gap-item:last-child { border-bottom: none; }
+  .gap-item strong { color: var(--accent); }
+  .arch-diagram {
+    background: #1a202c;
+    color: #a0aec0;
+    padding: 1.5rem;
+    border-radius: 8px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    overflow-x: auto;
+    white-space: pre;
+    margin-bottom: 1.5rem;
+  }
+  .toc { margin: 1.5rem 0 2rem; }
+  .toc a { color: var(--accent); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+  .toc li { margin: 0.3rem 0; }
+  .print-only { display: none; }
+  @media print {
+    body { padding: 0.5rem; font-size: 0.8rem; }
+    .meta-card .number { font-size: 1.5rem; }
+    table { font-size: 0.75rem; page-break-inside: avoid; }
+    h2 { page-break-before: always; }
+    h2:first-of-type { page-break-before: avoid; }
+    .print-only { display: block; }
+  }
+  @media (max-width: 768px) {
+    body { padding: 1rem; }
+    .meta-row { flex-direction: column; }
+  }
+  footer {
+    margin-top: 3rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.82rem;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<h1>AALP Smoke Test Framework — Full Report</h1>
+<p class="subtitle">
+  AI Acceleration for Legal Data Publishing | Thomson Reuters Westlaw<br>
+  Generated: June 2026 | Strategy Document: v1.0 (April 2026) | Framework: VARS Smoke Tests
+</p>
+
+<div class="meta-row">
+  <div class="meta-card"><div class="number">70</div><div class="label">Total Tests</div></div>
+  <div class="meta-card"><div class="number">42</div><div class="label">Strategy Tests (100% covered)</div></div>
+  <div class="meta-card"><div class="number">23</div><div class="label">Must-Have (Blocking)</div></div>
+  <div class="meta-card"><div class="number">19</div><div class="label">Nice-to-Have</div></div>
+  <div class="meta-card"><div class="number">28</div><div class="label">Index Validation (Bonus)</div></div>
+</div>
+
+<h2>Table of Contents</h2>
+<ol class="toc">
+  <li><a href="#s1">Test Cases Summary (All 70 Tests)</a></li>
+  <li><a href="#s2">Strategy Compliance Matrix</a></li>
+  <li><a href="#s3">Configuration Completeness</a></li>
+  <li><a href="#s4">Gap Analysis & Future Work</a></li>
+  <li><a href="#s5">Framework Architecture</a></li>
+  <li><a href="#s6">Onboarding a New Index</a></li>
+</ol>
+
+<!-- ================================================================== -->
+<h2 id="s1">1. Test Cases Summary</h2>
+<!-- ================================================================== -->
+
+<h3>A-Suite: Infrastructure Pre-Flight (A1-A12) &mdash; <code>tests/infra/test_preflight.py</code></h3>
+<p><span class="badge badge-must">Must Have</span> Markers: <code>must_have</code>, <code>infra</code> | Requires: <code>--environment</code></p>
+<table>
+  <tr><th>ID</th><th>Test Scenario</th><th>AWS API</th><th>What It Asserts</th></tr>
+  <tr><td>A1</td><td>Golden AMI Lambda returns valid AMI</td><td>Lambda:Invoke</td><td>Response has <code>ImageId</code> matching <code>ami-*</code> pattern</td></tr>
+  <tr><td>A2</td><td>Bootstrap scripts exist in S3</td><td>S3:HeadObject</td><td>Each script URI exists and ContentLength &gt; 0</td></tr>
+  <tr><td>A3</td><td>Spark JAR exists (CodeObjectKey)</td><td>S3:HeadObject</td><td>JAR at <code>code.jar_key</code> is non-empty</td></tr>
+  <tr><td>A4</td><td>Python code package exists</td><td>S3:HeadObject</td><td>dependencies.zip, requirements.tar.gz, driver .py files exist</td></tr>
+  <tr><td>A5</td><td>IAM roles valid and assumable</td><td>IAM:GetRole</td><td>Both EMR and EC2 instance roles exist</td></tr>
+  <tr><td>A6</td><td>Private subnets have &gt;50 available IPs</td><td>EC2:DescribeSubnets</td><td><code>AvailableIpAddressCount &gt; 50</code> per subnet</td></tr>
+  <tr><td>A7</td><td>SageMaker models exist</td><td>SageMaker:DescribeModel</td><td>Each configured model name resolves</td></tr>
+  <tr><td>A8</td><td>ECR images pullable</td><td>ECR:DescribeImages</td><td>Each registry/image:tag returns image details</td></tr>
+  <tr><td>A9</td><td>OpenSearch clusters reachable (USE1+USE2)</td><td>SecretsManager + HTTP</td><td><code>/_cluster/health</code> returns green or yellow</td></tr>
+  <tr><td>A10</td><td>Metadata JSON files readable</td><td>S3:GetObject</td><td>Keys <code>lastSuccessPath</code>, <code>newPath</code>, <code>deltaPath</code> present and non-empty</td></tr>
+  <tr><td>A11</td><td>read-json Lambda exists and responds</td><td>Lambda:Invoke</td><td>No <code>errorMessage</code> in response</td></tr>
+  <tr><td>A12</td><td>activity-result-message-sender exists</td><td>Lambda:GetFunction</td><td>Function exists and state is Active</td></tr>
+</table>
+
+<h3>A-Suite: Index Validation (Tests 01-28) &mdash; <code>tests/index/</code></h3>
+<p><span class="badge badge-must">Must Have</span> / <span class="badge badge-nice">Nice to Have</span> Marker: <code>index</code> | Requires: <code>--index-name</code>, <code>--environment</code>, <code>--os-index</code></p>
+
+<h3 style="margin-top:0.8rem">test_01: Index Structure (Tests 1-4)</h3>
+<table>
+  <tr><th>ID</th><th>Test Scenario</th><th>Fixtures</th><th>What It Asserts</th></tr>
+  <tr><td>01</td><td>Required fields present with correct types</td><td>os_client, config</td><td>Every field in schema exists in mapping with correct type</td></tr>
+  <tr><td>02</td><td>passage_embedding knn_vector config</td><td>os_client, config</td><td>Dimension, space_type, HNSW engine match schema</td></tr>
+  <tr><td>03</td><td>Per-language analyzers on passage_text</td><td>os_client, config</td><td>Each declared language has its analyzer configured</td></tr>
+  <tr><td>04</td><td>kNN enabled and HNSW parameters</td><td>os_client, config</td><td><code>knn: true</code> in settings, m and ef_construction match</td></tr>
+</table>
+
+<h3>test_02: Count Checks (Tests 5-8)</h3>
+<table>
+  <tr><th>ID</th><th>Test Scenario</th><th>Fixtures</th><th>What It Asserts</th></tr>
+  <tr><td>05</td><td>Document count matches manifest</td><td>require_manifest</td><td><code>os_client.count()</code> within 99.9% of manifest total</td></tr>
+  <tr><td>06</td><td>Per-source chunk count matches manifest</td><td>require_manifest</td><td>First 100 sources + zero-chunk sources match manifest counts</td></tr>
+  <tr><td>07</td><td>Per-language distribution matches expected</td><td>config, os_client</td><td>Terms aggregation on <code>lang</code> within &plusmn;5% of expected</td></tr>
+  <tr><td>08</td><td>No duplicate doc_guids</td><td>os_client</td><td>Terms aggregation with <code>min_doc_count=2</code> returns empty</td></tr>
+</table>
+
+<h3>test_03: Embedding Field (Tests 9-11)</h3>
+<table>
+  <tr><th>ID</th><th>Test Scenario</th><th>Fixtures</th><th>What It Asserts</th></tr>
+  <tr><td>09</td><td>Embedding vectors have correct dimension</td><td>sampled_chunks, config</td><td>All 500 sampled vectors have expected dimension, finite norm</td></tr>
+  <tr><td>10</td><td>Self-recall via embedding search</td><td>require_embedding_client</td><td>Re-embed 20 chunks, kNN finds original, recall &ge; 95%</td></tr>
+  <tr><td>11</td><td>Per-language self-recall</td><td>require_embedding_client</td><td>Self-recall &ge; 95% per declared language</td></tr>
+</table>
+
+<h3>test_04: Passage Content (Tests 12-16)</h3>
+<table>
+  <tr><th>ID</th><th>Test Scenario</th><th>Fixtures</th><th>What It Asserts</th></tr>
+  <tr><td>12</td><td>Content coverage ratio per source</td><td>require_manifest</td><td>Actual/expected chunk ratio is 0.95-1.10 for 50 sources</td></tr>
+  <tr><td>13</td><td>No XML/HTML tag leakage</td><td>sampled_chunks</td><td>Regex: no <code>&lt;script&gt;</code>, <code>&lt;div&gt;</code>, <code>&lt;!--</code> in 500 passages</td></tr>
+  <tr><td>14</td><td>Round-trip chunk retrievability</td><td>sampled_chunks</td><td><code>match_phrase</code> finds original doc, &ge; 96% pass rate</td></tr>
+  <tr><td>15</td><td>Citations not split across chunks</td><td>require_manifest</td><td>Boundary analysis on 20 sources for citation integrity</td></tr>
+  <tr><td>16</td><td>No chunk exceeds context window</td><td>sampled_chunks, config</td><td>tiktoken count &le; <code>embedding_model.context_window</code></td></tr>
+</table>
+
+<h3>test_05: Semantic Language (Tests 17-20)</h3>
+<table>
+  <tr><th>ID</th><th>Test Scenario</th><th>Fixtures</th><th>What It Asserts</th></tr>
+  <tr><td>17</td><td>Golden recall and MRR per language</td><td>sampled_chunks_per_language</td><td>Recall@10 &ge; 70%, MRR@10 &ge; 60% via golden queries</td></tr>
+  <tr><td>18</td><td>Cross-lingual alignment</td><td>embedding_client</td><td>Cross-lingual queries achieve &ge; 50% retrieval pass rate</td></tr>
+  <tr><td>19</td><td>Language detector agreement</td><td>sampled_chunks, config</td><td>langdetect disagreement with <code>lang</code> field &lt; 5%</td></tr>
+  <tr><td>20</td><td>Analyzer produces sensible tokens</td><td>os_client, config</td><td><code>_analyze</code> endpoint returns non-empty token list</td></tr>
+</table>
+
+<h3>test_06: Metadata Fields (Tests 21-26)</h3>
+<table>
+  <tr><th>ID</th><th>Test Scenario</th><th>Fixtures</th><th>What It Asserts</th></tr>
+  <tr><td>21</td><td>Required metadata fields populated</td><td>sampled_chunks, config</td><td>100% of sampled chunks have all metadata_fields non-empty</td></tr>
+  <tr><td>22</td><td>paragraph_number monotonic</td><td>sampled_chunks</td><td>paragraph_number increases within each opinion_id group</td></tr>
+  <tr><td>23</td><td>No orphan chunks</td><td>require_manifest, os_client</td><td>All source_doc_ids in index exist in manifest</td></tr>
+  <tr><td>24</td><td>Term filter returns expected count</td><td>os_client, config</td><td>filter_validations.term_filter count within 1% tolerance</td></tr>
+  <tr><td>25</td><td>Date range filter returns expected count</td><td>os_client, config</td><td>filter_validations.range_filter count within 1% tolerance</td></tr>
+  <tr><td>26</td><td>ANN with metadata filter</td><td>require_embedding_client</td><td>Golden queries with metadata filters return expected results</td></tr>
+</table>
+
+<h3>test_07: Hybrid Resilience (Tests 27-28)</h3>
+<table>
+  <tr><th>ID</th><th>Test Scenario</th><th>Fixtures</th><th>What It Asserts</th></tr>
+  <tr><td>27</td><td>Hybrid recall &ge; max(lexical, ANN)</td><td>require_embedding_client</td><td>BM25+kNN fusion Recall@10 &ge; max of individual components</td></tr>
+  <tr><td>28</td><td>Malformed queries return valid response</td><td>os_client</td><td>Empty, 2000-word, special chars, wrong-dim vector &mdash; no 5xx</td></tr>
+</table>
+
+<h3>B-Suite: Data Integrity (B1-B7) &mdash; <code>tests/data_integrity/test_data_integrity.py</code></h3>
+<p><span class="badge badge-must">Must Have</span> Requires: <code>--workflow-config</code></p>
+<table>
+  <tr><th>ID</th><th>Test Scenario</th><th>AWS API</th><th>What It Asserts</th></tr>
+  <tr><td>B1</td><td>Spark output non-empty, schema matches</td><td>S3 + Parquet footer</td><td>Non-empty .parquet files; expected columns in schema</td></tr>
+  <tr><td>B2</td><td>Delta compare produces adds/updates/deletes</td><td>S3:ListObjectsV2</td><td>All three subfolders have objects</td></tr>
+  <tr><td>B3</td><td>Combined output count &ge; adds + updates</td><td>S3:ListObjectsV2</td><td>File count in combined/ &ge; adds/ + updates/</td></tr>
+  <tr><td>B4</td><td>Batch Transform output has valid embeddings</td><td>S3 + Parquet schema</td><td>Non-empty data files; embedding field in schema</td></tr>
+  <tr><td>B5</td><td>OpenSearch pre-load count validation</td><td>HTTP GET /_count</td><td>Current count &lt; staged_record_count</td></tr>
+  <tr><td>B6</td><td>OpenSearch post-load count matches</td><td>HTTP GET /_count</td><td>Actual count == expected_doc_count (exact)</td></tr>
+  <tr><td>B7</td><td>Master copy created in S3</td><td>S3:ListObjectsV2</td><td>At least one file at masterCopyPath</td></tr>
+</table>
+
+<h3>C-Suite: Orchestrator (C1-C4) &mdash; <code>tests/orchestrator/test_orchestrator.py</code></h3>
+<p><span class="badge badge-must">Must Have</span> Requires: <code>--environment</code></p>
+<table>
+  <tr><th>ID</th><th>Test Scenario</th><th>AWS API</th><th>What It Asserts</th></tr>
+  <tr><td>C1</td><td>Novus API reachable</td><td>HTTP GET</td><td>200 response with non-empty GUID list</td></tr>
+  <tr><td>C2</td><td>case-keycite sub-workflows correct input</td><td>SFN:DescribeStateMachine</td><td>Definitions reference <code>runDatetime</code> and <code>correlationId</code></td></tr>
+  <tr><td>C3</td><td>statute sub-workflows trigger correctly</td><td>SFN:DescribeStateMachine</td><td>Passage + Metadata state machines exist and ACTIVE</td></tr>
+  <tr><td>C4</td><td>regulation sub-workflows trigger correctly</td><td>SFN:DescribeStateMachine</td><td>Passage + Metadata state machines exist and ACTIVE</td></tr>
+</table>
+
+<h3>D-Suite: Performance &amp; Resources (D1-D5) &mdash; <code>tests/nice_to_have/test_nice_to_have.py</code></h3>
+<p><span class="badge badge-nice">Nice to Have</span> Requires: <code>--environment</code></p>
+<table>
+  <tr><th>ID</th><th>Test Scenario</th><th>API</th><th>What It Asserts</th></tr>
+  <tr><td>D1</td><td>EC2 instance type availability</td><td>EC2:DescribeInstanceTypeOfferings</td><td>m6a.4xl/8xl/12xl/16xl all available in region</td></tr>
+  <tr><td>D2</td><td>SageMaker service quota</td><td>ServiceQuotas:GetServiceQuota</td><td>ml.g4dn.xlarge quota &ge; 70</td></tr>
+  <tr><td>D3</td><td>S3 bucket lifecycle policies</td><td>S3:GetBucketLifecycleConfiguration</td><td>Temp bucket has enabled lifecycle rules</td></tr>
+  <tr><td>D4</td><td>EMR cluster cost estimation</td><td>None (log only)</td><td>Logs per-instance hourly rates (informational)</td></tr>
+  <tr><td>D5</td><td>Spark shuffle partition validation</td><td>None</td><td>Warns if partitions &lt; 200 with wide schema</td></tr>
+</table>
+
+<h3>E-Suite: Cross-Workflow Consistency (E1-E4)</h3>
+<p><span class="badge badge-nice">Nice to Have</span> Requires: <code>--environment</code></p>
+<table>
+  <tr><th>ID</th><th>Test Scenario</th><th>API</th><th>What It Asserts</th></tr>
+  <tr><td>E1</td><td>OpenSearch index identifier consistency</td><td>None</td><td>Warns if USE1/USE2 secrets have different date identifiers</td></tr>
+  <tr><td>E2</td><td>Bootstrap script version consistency</td><td>None</td><td>Fails if multiple bootstrap versions detected</td></tr>
+  <tr><td>E3</td><td>Correlation ID propagation</td><td>SFN:DescribeStateMachine</td><td>Warns if <code>correlationId</code> missing from any state machine def</td></tr>
+  <tr><td>E4</td><td>S3 cleanup Lambda validation</td><td>Lambda:Invoke</td><td>Dry-run succeeds; <code>number_of_runs_to_leave</code> matches config</td></tr>
+</table>
+
+<h3>F-Suite: Disaster Recovery (F1-F3)</h3>
+<p><span class="badge badge-nice">Nice to Have</span> Requires: <code>--workflow-config</code></p>
+<table>
+  <tr><th>ID</th><th>Test Scenario</th><th>API</th><th>What It Asserts</th></tr>
+  <tr><td>F1</td><td>Rollback data generation</td><td>S3:ListObjectsV2</td><td>Warns if no rollback artifacts at master_copy/rollback/</td></tr>
+  <tr><td>F2</td><td>Previous master copy intact</td><td>S3:ListObjectsV2</td><td>Prior master copy exists at configured prefix</td></tr>
+  <tr><td>F3</td><td>GCS notification retry handling</td><td>Lambda:GetFunction</td><td>Warns if MaximumRetryAttempts &lt; 1</td></tr>
+</table>
+
+<h3>G-Suite: Content Validation (G1-G7)</h3>
+<p><span class="badge badge-nice">Nice to Have</span> Requires: varies</p>
+<table>
+  <tr><th>ID</th><th>Test Scenario</th><th>API</th><th>Requires</th><th>What It Asserts</th></tr>
+  <tr><td>G1</td><td>Primary key uniqueness</td><td>OpenSearch terms agg</td><td><code>--index-name</code></td><td>No id/sentence_id/doc_guid with doc_count &ge; 2</td></tr>
+  <tr><td>G2</td><td>Embedding dimension consistency</td><td>OpenSearch sample</td><td><code>--index-name</code></td><td>All 50 sampled vectors have expected dimension</td></tr>
+  <tr><td>G3</td><td>No null passage_text</td><td>OpenSearch query</td><td><code>--index-name</code></td><td><code>must_not exists passage_text</code> count == 0</td></tr>
+  <tr><td>G4</td><td>RAS event bucket accessibility</td><td>S3:ListObjectsV2</td><td>config</td><td>All configured RAS event buckets accessible</td></tr>
+  <tr><td>G5</td><td>OpenAI/LLM proxy connectivity</td><td>HTTP GET</td><td>config</td><td>LLM proxy endpoint returns 200</td></tr>
+  <tr><td>G6</td><td>GCS entitlement endpoint reachable</td><td>HTTP GET</td><td>config</td><td>GCS entitlement endpoint returns 200</td></tr>
+  <tr><td>G7</td><td>Report email recipients non-empty</td><td>None</td><td><code>--workflow-config</code></td><td>Report recipient config keys are non-empty strings</td></tr>
+</table>
+
+<h3>Suite Totals</h3>
+<table>
+  <tr><th>Suite</th><th>Location</th><th>Tests</th><th>Marker</th><th>Status</th></tr>
+  <tr><td>A (Infra)</td><td><code>tests/infra/</code></td><td>12</td><td><span class="badge badge-must">Must Have</span></td><td><span class="badge badge-complete">Complete</span></td></tr>
+  <tr><td>A (Index)</td><td><code>tests/index/</code></td><td>28</td><td><span class="badge badge-must">Must Have</span> / <span class="badge badge-nice">Nice to Have</span></td><td><span class="badge badge-complete">Complete</span></td></tr>
+  <tr><td>B (Data Integrity)</td><td><code>tests/data_integrity/</code></td><td>7</td><td><span class="badge badge-must">Must Have</span></td><td><span class="badge badge-complete">Complete</span></td></tr>
+  <tr><td>C (Orchestrator)</td><td><code>tests/orchestrator/</code></td><td>4</td><td><span class="badge badge-must">Must Have</span></td><td><span class="badge badge-complete">Complete</span></td></tr>
+  <tr><td>D (Performance)</td><td><code>tests/nice_to_have/</code></td><td>5</td><td><span class="badge badge-nice">Nice to Have</span></td><td><span class="badge badge-complete">Complete</span></td></tr>
+  <tr><td>E (Consistency)</td><td><code>tests/nice_to_have/</code></td><td>4</td><td><span class="badge badge-nice">Nice to Have</span></td><td><span class="badge badge-complete">Complete</span></td></tr>
+  <tr><td>F (Disaster Recovery)</td><td><code>tests/nice_to_have/</code></td><td>3</td><td><span class="badge badge-nice">Nice to Have</span></td><td><span class="badge badge-complete">Complete</span></td></tr>
+  <tr><td>G (Content)</td><td><code>tests/nice_to_have/</code></td><td>7</td><td><span class="badge badge-nice">Nice to Have</span></td><td><span class="badge badge-complete">Complete</span></td></tr>
+  <tr style="font-weight:700; background:#edf2f7"><td>Grand Total</td><td></td><td>70</td><td></td><td><span class="badge badge-complete">100% Implemented</span></td></tr>
+</table>
+
+<!-- ================================================================== -->
+<h2 id="s2">2. Strategy Compliance Matrix</h2>
+<!-- ================================================================== -->
+
+<p>Mapping each test from the AALP Smoke Test Strategy Document (v1.0) to its implementation status.</p>
+
+<h3>2.1 Infrastructure Pre-Flight (A1-A12)</h3>
+<table>
+  <tr><th>ID</th><th>Strategy Spec</th><th>Implementation</th><th>Match</th><th>Notes</th></tr>
+  <tr><td>A1</td><td>Invoke Lambda, assert ami-* pattern</td><td><code>lambda_invoke()</code> + regex</td><td><span class="badge badge-exact">Exact</span></td><td></td></tr>
+  <tr><td>A2</td><td>S3 HeadObject on bootstrap scripts</td><td><code>s3_head_object()</code> + ContentLength &gt; 0</td><td><span class="badge badge-exact">Exact</span></td><td></td></tr>
+  <tr><td>A3</td><td>S3 HeadObject on Spark JAR</td><td><code>s3_head_object()</code></td><td><span class="badge badge-exact">Exact</span></td><td></td></tr>
+  <tr><td>A4</td><td>S3 HeadObject for Python code</td><td><code>s3_head_object()</code> on all artifacts</td><td><span class="badge badge-exact">Exact</span></td><td></td></tr>
+  <tr><td>A5</td><td>iam:GetRole + SimulatePrincipalPolicy</td><td><code>iam_get_role()</code> for both roles</td><td><span class="badge badge-partial">Partial</span></td><td>Simulate not asserted</td></tr>
+  <tr><td>A6</td><td>DescribeSubnets, assert &gt; 50 IPs</td><td><code>ec2_describe_subnets()</code>, threshold &gt; 50</td><td><span class="badge badge-exact">Exact</span></td><td></td></tr>
+  <tr><td>A7</td><td>DescribeModel for all 5 models</td><td><code>sagemaker_describe_model()</code> per model</td><td><span class="badge badge-exact">Exact</span></td><td>Config has 1 of 5</td></tr>
+  <tr><td>A8</td><td>DescribeImages for 4 registries</td><td><code>ecr_describe_images()</code> per image</td><td><span class="badge badge-exact">Exact</span></td><td>Config empty &mdash; skips</td></tr>
+  <tr><td>A9</td><td>GET /_cluster/health, green/yellow</td><td>HTTP GET with auth from Secrets Manager</td><td><span class="badge badge-exact">Exact</span></td><td>Handles VPC gracefully</td></tr>
+  <tr><td>A10</td><td>Read metadata.json, assert keys</td><td><code>s3_get_object_json()</code></td><td><span class="badge badge-exact">Exact</span></td><td></td></tr>
+  <tr><td>A11</td><td>Invoke read-json Lambda</td><td><code>lambda_invoke()</code></td><td><span class="badge badge-exact">Exact</span></td><td></td></tr>
+  <tr><td>A12</td><td>Lambda:GetFunction, assert exists</td><td><code>lambda_get_function()</code> + Active check</td><td><span class="badge badge-exact">Exact</span></td><td>Exceeds: also checks Active</td></tr>
+</table>
+
+<h3>2.2 Data Integrity (B1-B7)</h3>
+<table>
+  <tr><th>ID</th><th>Strategy Spec</th><th>Implementation</th><th>Match</th><th>Notes</th></tr>
+  <tr><td>B1</td><td>Read Parquet, assert rows &gt; 0 + columns</td><td>Parquet footer-only schema read</td><td><span class="badge badge-exact">Exact</span></td><td></td></tr>
+  <tr><td>B2</td><td>S3 ListObjectsV2 for adds/updates/deletes</td><td><code>s3_list_objects()</code> per subfolder</td><td><span class="badge badge-exact">Exact</span></td><td></td></tr>
+  <tr><td>B3</td><td>Count records: combined vs adds+updates</td><td>File count comparison</td><td><span class="badge badge-partial">Partial</span></td><td>Counts files not records</td></tr>
+  <tr><td>B4</td><td>Parse records, assert embedding non-null</td><td>Schema validation only</td><td><span class="badge badge-partial">Partial</span></td><td>Doesn't parse individual records</td></tr>
+  <tr><td>B5</td><td>GET /_count, compare staged</td><td>HTTP GET, assert current &lt; staged</td><td><span class="badge badge-exact">Exact</span></td><td>Skips when staged=0</td></tr>
+  <tr><td>B6</td><td>GET /_count, compare expected</td><td>HTTP GET, assert exact match</td><td><span class="badge badge-exact">Exact</span></td><td></td></tr>
+  <tr><td>B7</td><td>S3 ListObjectsV2 on masterCopyPath</td><td><code>s3_list_objects()</code></td><td><span class="badge badge-exact">Exact</span></td><td></td></tr>
+</table>
+
+<h3>2.3 Orchestrator (C1-C4)</h3>
+<table>
+  <tr><th>ID</th><th>Strategy Spec</th><th>Implementation</th><th>Match</th><th>Notes</th></tr>
+  <tr><td>C1</td><td>HTTP GET Novus, assert 200 + GUIDs</td><td><code>requests.get()</code> + JSON parse</td><td><span class="badge badge-exact">Exact</span></td><td>Endpoint not configured</td></tr>
+  <tr><td>C2</td><td>Validate runDatetime/correlationId</td><td>SFN definition string search</td><td><span class="badge badge-exact">Exact</span></td><td></td></tr>
+  <tr><td>C3</td><td>Validate statute SFN exists</td><td>DescribeStateMachine + ACTIVE check</td><td><span class="badge badge-exact">Exact</span></td><td></td></tr>
+  <tr><td>C4</td><td>Same for regulation</td><td>DescribeStateMachine + ACTIVE check</td><td><span class="badge badge-exact">Exact</span></td><td></td></tr>
+</table>
+
+<h3>2.4 Nice-to-Have (D1-G7)</h3>
+<table>
+  <tr><th>ID</th><th>Strategy Spec</th><th>Implementation</th><th>Match</th><th>Notes</th></tr>
+  <tr><td>D1</td><td>DescribeInstanceTypeOfferings</td><td><code>ec2_describe_instance_type_offerings()</code></td><td><span class="badge badge-exact">Exact</span></td><td></td></tr>
+  <tr><td>D2</td><td>GetServiceQuota for ml.g4dn.xlarge</td><td><code>service_quotas_get()</code>, assert &ge; 70</td><td><span class="badge badge-exact">Exact</span></td><td></td></tr>
+  <tr><td>D3</td><td>GetBucketLifecycleConfiguration</td><td><code>s3_get_bucket_lifecycle()</code></td><td><span class="badge badge-exact">Exact</span></td><td></td></tr>
+  <tr><td>D4</td><td>Estimate max hourly cost</td><td>Logs per-instance rates</td><td><span class="badge badge-partial">Partial</span></td><td>No scaling config</td></tr>
+  <tr><td>D5</td><td>Compare partitions with data size</td><td>Heuristic: partitions vs column count</td><td><span class="badge badge-partial">Partial</span></td><td>Uses columns as proxy</td></tr>
+  <tr><td>E1</td><td>Compare QA/Prod index identifiers</td><td>Regex date extraction from secrets</td><td><span class="badge badge-partial">Partial</span></td><td>Compares secrets not indexes</td></tr>
+  <tr><td>E2</td><td>Verify same EMR release + bootstrap</td><td>Regex version extraction</td><td><span class="badge badge-exact">Exact</span></td><td></td></tr>
+  <tr><td>E3</td><td>Trace correlationId through sub-workflows</td><td>SFN definition string search</td><td><span class="badge badge-exact">Exact</span></td><td></td></tr>
+  <tr><td>E4</td><td>Invoke s3-cleanup with dry-run</td><td><code>lambda_invoke()</code> with dryRun</td><td><span class="badge badge-exact">Exact</span></td><td></td></tr>
+  <tr><td>F1</td><td>Run RollbackCurrentLoadDriver</td><td>Checks rollback/ artifacts exist</td><td><span class="badge badge-partial">Partial</span></td><td>Safer: no side effects</td></tr>
+  <tr><td>F2</td><td>Verify prior master copy exists</td><td><code>s3_list_objects()</code></td><td><span class="badge badge-exact">Exact</span></td><td></td></tr>
+  <tr><td>F3</td><td>Simulate failure, verify retry</td><td>Reads Lambda EventInvokeConfig</td><td><span class="badge badge-partial">Partial</span></td><td>Safer: reads config only</td></tr>
+  <tr><td>G1</td><td>Check PK duplicates in Parquet</td><td>OpenSearch terms aggregation</td><td><span class="badge badge-equiv">Equivalent</span></td><td>OS agg vs Parquet scan</td></tr>
+  <tr><td>G2</td><td>Verify all vectors same dimension</td><td>Sample 50 chunks, check lengths</td><td><span class="badge badge-exact">Exact</span></td><td></td></tr>
+  <tr><td>G3</td><td>Spark filter null passage_text</td><td>OS <code>must_not exists</code> query</td><td><span class="badge badge-equiv">Equivalent</span></td><td>OS query vs Spark filter</td></tr>
+  <tr><td>G4</td><td>S3 ListObjectsV2 on RAS buckets</td><td><code>s3_list_objects()</code></td><td><span class="badge badge-exact">Exact</span></td><td></td></tr>
+  <tr><td>G5</td><td>HTTP GET to llm-proxy</td><td><code>requests.get()</code></td><td><span class="badge badge-exact">Exact</span></td><td></td></tr>
+  <tr><td>G6</td><td>HTTP GET to GCS entitlement</td><td><code>requests.get()</code></td><td><span class="badge badge-exact">Exact</span></td><td></td></tr>
+  <tr><td>G7</td><td>Validate report recipients non-empty</td><td>Config key validation</td><td><span class="badge badge-exact">Exact</span></td><td></td></tr>
+</table>
+
+<h3>Compliance Score</h3>
+<table>
+  <tr><th>Metric</th><th>Value</th></tr>
+  <tr><td>Strategy test scenarios covered</td><td><strong>42 / 42 (100%)</strong></td></tr>
+  <tr><td>Exact match</td><td>30 / 42 (71%)</td></tr>
+  <tr><td>Partial match (safer/simpler approach)</td><td>10 / 42 (24%)</td></tr>
+  <tr><td>Equivalent (different technique, same goal)</td><td>2 / 42 (5%)</td></tr>
+  <tr><td>Missing</td><td>0 / 42 (0%)</td></tr>
+  <tr><td>Bonus tests (index validation, not in strategy)</td><td>+28</td></tr>
+</table>
+
+<!-- ================================================================== -->
+<h2 id="s3">3. Configuration Completeness</h2>
+<!-- ================================================================== -->
+
+<h3>QA Environment (~85% complete)</h3>
+<table>
+  <tr><th>Config Area</th><th>Status</th><th>Impact</th></tr>
+  <tr><td>OpenSearch credentials</td><td><span class="badge badge-complete">Complete</span></td><td></td></tr>
+  <tr><td>AWS region / S3 buckets</td><td><span class="badge badge-complete">Complete</span></td><td></td></tr>
+  <tr><td>SageMaker models</td><td><span class="badge badge-partial">1 of 5</span></td><td>A7 tests only 1 model</td></tr>
+  <tr><td>EMR (bootstrap, code, IAM, subnets)</td><td><span class="badge badge-complete">Complete</span></td><td></td></tr>
+  <tr><td>ECR images</td><td><span class="badge badge-missing">Not configured</span></td><td>A8 skips</td></tr>
+  <tr><td>Metadata paths</td><td><span class="badge badge-complete">Complete</span></td><td></td></tr>
+  <tr><td>Lambda functions</td><td><span class="badge badge-complete">Complete</span></td><td></td></tr>
+  <tr><td>Step Functions ARNs</td><td><span class="badge badge-complete">Complete</span></td><td></td></tr>
+  <tr><td>Novus endpoint</td><td><span class="badge badge-missing">Not configured</span></td><td>C1 skips</td></tr>
+  <tr><td>Nice-to-have defaults</td><td><span class="badge badge-complete">Complete</span></td><td></td></tr>
+</table>
+
+<h3>PROD Environment (~30% complete)</h3>
+<table>
+  <tr><th>Config Area</th><th>Status</th><th>Impact</th></tr>
+  <tr><td>OpenSearch credentials</td><td><span class="badge badge-partial">Secret names only</span></td><td></td></tr>
+  <tr><td>AWS region / S3 buckets</td><td><span class="badge badge-complete">Complete</span></td><td></td></tr>
+  <tr><td>SageMaker / EMR / ECR</td><td><span class="badge badge-missing">Mostly blank</span></td><td>Most A-suite skips</td></tr>
+  <tr><td>Lambdas / SFN ARNs</td><td><span class="badge badge-missing">Not configured</span></td><td>A11-A12, C2-C4 skip</td></tr>
+  <tr><td>Novus endpoint</td><td><span class="badge badge-missing">Not configured</span></td><td>C1 skips</td></tr>
+</table>
+
+<h3>Workflow Schemas</h3>
+<table>
+  <tr><th>Schema</th><th>Status</th></tr>
+  <tr><td><code>_template.yaml</code></td><td><span class="badge badge-complete">Complete</span></td></tr>
+  <tr><td><code>case_passage_synopsis_2026-06-01.yaml</code></td><td><span class="badge badge-partial">Example</span></td></tr>
+  <tr><td>persisted_opinions_indexes</td><td><span class="badge badge-missing">Missing</span></td></tr>
+  <tr><td>persisted_footnotes_indexes</td><td><span class="badge badge-missing">Missing</span></td></tr>
+  <tr><td>persisted_headnotes_indexes</td><td><span class="badge badge-missing">Missing</span></td></tr>
+  <tr><td>Statute passage workflow</td><td><span class="badge badge-missing">Missing</span></td></tr>
+  <tr><td>Regulation passage workflow</td><td><span class="badge badge-missing">Missing</span></td></tr>
+</table>
+
+<!-- ================================================================== -->
+<h2 id="s4">4. Gap Analysis &amp; Future Work</h2>
+<!-- ================================================================== -->
+
+<div class="section-card">
+<h3>4.1 Configuration Gaps (Tests skip due to missing config)</h3>
+<div class="gap-item"><strong>A8 &mdash; ECR images:</strong> Need repository names, tags, and registry IDs for all 4 Batch Transform images</div>
+<div class="gap-item"><strong>C1 &mdash; Novus endpoint:</strong> URL not in settings — may require extraction from JAR/SSM Parameter Store</div>
+<div class="gap-item"><strong>A7 &mdash; SageMaker models:</strong> Only 1 of 5 configured; VectorInferenceModelNameParallelSearch, PL, PLFineTuned, CP models missing</div>
+<div class="gap-item"><strong>PROD environment:</strong> ~70% blank — all EMR, Lambda, SFN, ECR settings need population</div>
+<div class="gap-item"><strong>Workflow schemas:</strong> 5 of 6 workflow types lack run-specific YAML configs</div>
+</div>
+
+<div class="section-card">
+<h3>4.2 Implementation Gaps (Tests work but differ from strategy approach)</h3>
+<table>
+  <tr><th>Test</th><th>Strategy Says</th><th>Implementation Does</th><th>Risk</th></tr>
+  <tr><td>B3</td><td>Count <em>records</em></td><td>Counts <em>files</em></td><td>Low</td></tr>
+  <tr><td>B4</td><td>Parse records, assert embedding non-null</td><td>Validates schema only</td><td>Medium</td></tr>
+  <tr><td>D4</td><td>Use min/max scaling units</td><td>Per-instance rates only</td><td>Low</td></tr>
+  <tr><td>E1</td><td>Compare index identifiers across workflows</td><td>Compares date patterns in secrets</td><td>Medium</td></tr>
+  <tr><td>F1</td><td>Run RollbackCurrentLoadDriver</td><td>Checks artifacts exist (safer)</td><td>Low</td></tr>
+  <tr><td>F3</td><td>Simulate failure + verify retry fires</td><td>Reads Lambda config (safer)</td><td>Low</td></tr>
+</table>
+</div>
+
+<div class="section-card">
+<h3>4.3 Missing Negative Test Scenarios (Recommended future work)</h3>
+<table>
+  <tr><th>Category</th><th>Scenarios</th><th>Priority</th></tr>
+  <tr><td>Malformed inputs</td><td>Invalid manifest JSON, corrupt Parquet, invalid S3 URIs, malformed YAML config</td><td>Medium</td></tr>
+  <tr><td>Boundary conditions</td><td>0-length chunks, empty passage_text, 1M+ doc indexes</td><td>Medium</td></tr>
+  <tr><td>Error paths</td><td>Intermittent OS failures, Lambda timeouts, rate limiting, invalid credentials</td><td>Low</td></tr>
+  <tr><td>Data format edge cases</td><td>Unicode normalization (NFD/NFC), RTL text, zero-width chars, mixed CJK+Latin</td><td>Low</td></tr>
+  <tr><td>Concurrency</td><td>Index reindexing during tests, manifest changes mid-run</td><td>Low</td></tr>
+</table>
+</div>
+
+<div class="section-card">
+<h3>4.4 Strategy Section 7 (Recommended Architecture) vs Actual</h3>
+<table>
+  <tr><th>Strategy Recommends</th><th>Actual Implementation</th><th>Assessment</th></tr>
+  <tr><td>Pre-Flight Step Function</td><td>pytest CLI tests</td><td>Functionally equivalent; allows CI integration</td></tr>
+  <tr><td>Data Integrity hooks embedded in workflows</td><td>External pytest with <code>--workflow-config</code></td><td>Functionally equivalent; decoupled execution</td></tr>
+  <tr><td>Nice-to-Have CloudWatch Dashboard</td><td>HTML reports in <code>reports/</code></td><td>Different mechanism; CloudWatch is future work</td></tr>
+  <tr><td>SNS/email alerting</td><td>CI pipeline failure notifications</td><td>CI integration documented as next step</td></tr>
+</table>
+</div>
+
+<!-- ================================================================== -->
+<h2 id="s5">5. Framework Architecture</h2>
+<!-- ================================================================== -->
+
+<div class="arch-diagram">┌─────────────────────────────────────────────────────────┐
+│                    Test Suites (pytest)                  │
+│  tests/infra/  tests/index/  tests/data_integrity/      │
+│  tests/orchestrator/  tests/nice_to_have/               │
+├─────────────────────────────────────────────────────────┤
+│                    Fixtures (conftest.py)                │
+│  session-scoped: settings, aws_client, os_client,       │
+│  config, manifest, sampled_chunks, embedding_client     │
+├─────────────────────────────────────────────────────────┤
+│                    Core Modules                          │
+│  config.py  │  sampling.py  │  manifest.py  │ reporting │
+├─────────────────────────────────────────────────────────┤
+│                    Clients                               │
+│  OpenSearchClient  │  AWSClient  │  EmbeddingClient     │
+├─────────────────────────────────────────────────────────┤
+│                    Configuration (YAML)                  │
+│  settings.yaml  │  index_schemas/*.yaml  │  workflow_*  │
+└─────────────────────────────────────────────────────────┘</div>
+
+<h3>Fixture Dependency Graph</h3>
+<div class="section-card">
+<p><strong>Environment-level</strong> (no <code>--index-name</code> required):</p>
+<div class="arch-diagram">settings ──┬── aws_client
+           ├── emr_settings (skips if no 'emr' section)
+           ├── orchestrator_settings (skips if no 'orchestrator' section)
+           └── nice_to_have_settings (from defaults.nice_to_have)
+
+workflow_config (from --workflow-config CLI arg)</div>
+<p><strong>Index-level</strong> (requires <code>--index-name</code>):</p>
+<div class="arch-diagram">config ──┬── os_client ──┬── os_index
+         │              ├── sampled_chunks (500 random docs)
+         │              └── sampled_chunks_per_language
+         ├── manifest ──── require_manifest (skips if not provided)
+         └── embedding_client ──── require_embedding_client (skips if not configured)</div>
+</div>
+
+<h3>Key Design Principles</h3>
+<div class="section-card">
+<div class="gap-item"><strong>Config-driven:</strong> New indexes require only a YAML file &mdash; zero code changes. Environment settings, thresholds, and sampling parameters are all in YAML.</div>
+<div class="gap-item"><strong>Graceful degradation:</strong> Tests skip (not fail) when optional dependencies are unavailable. Clear skip messages explain what's missing.</div>
+<div class="gap-item"><strong>Session-scoped fixtures:</strong> Expensive resources (OpenSearch connections, AWS clients, sampled chunks) are created once per run.</div>
+<div class="gap-item"><strong>Error collection pattern:</strong> Tests collect all errors in a list, then assert at the end with a comprehensive failure message.</div>
+<div class="gap-item"><strong>Read-only tests:</strong> No test modifies data. Safe to run against production.</div>
+</div>
+
+<h3>CLI Options Reference</h3>
+<table>
+  <tr><th>Option</th><th>Default</th><th>Purpose</th></tr>
+  <tr><td><code>--index-name</code></td><td>None</td><td>Selects index schema YAML (required for index tests)</td></tr>
+  <tr><td><code>--environment</code></td><td><code>qa</code></td><td>Environment: qa or prod</td></tr>
+  <tr><td><code>--os-index</code></td><td>From schema</td><td>Override OpenSearch index name</td></tr>
+  <tr><td><code>--manifest-path</code></td><td>None</td><td>Chunker manifest (local file or s3:// URI)</td></tr>
+  <tr><td><code>--workflow-config</code></td><td>None</td><td>Workflow run YAML for B-suite tests</td></tr>
+  <tr><td><code>--no-html-report</code></td><td>False</td><td>Disable HTML report generation</td></tr>
+</table>
+
+<h3>Pytest Markers</h3>
+<table>
+  <tr><th>Marker</th><th>Meaning</th><th>Usage</th></tr>
+  <tr><td><code>must_have</code></td><td>Blocking &mdash; should fail the pipeline</td><td><code>pytest -m must_have</code></td></tr>
+  <tr><td><code>nice_to_have</code></td><td>Non-blocking &mdash; observability only</td><td><code>pytest -m nice_to_have</code></td></tr>
+  <tr><td><code>infra</code></td><td>Infrastructure pre-flight</td><td><code>pytest -m infra</code></td></tr>
+  <tr><td><code>index</code></td><td>Index validation</td><td><code>pytest -m index</code></td></tr>
+  <tr><td><code>requires_manifest</code></td><td>Needs <code>--manifest-path</code></td><td>Auto-skips if not provided</td></tr>
+  <tr><td><code>requires_embedding_client</code></td><td>Needs SageMaker endpoint</td><td>Auto-skips if not configured</td></tr>
+</table>
+
+<!-- ================================================================== -->
+<h2 id="s6">6. Onboarding a New Index</h2>
+<!-- ================================================================== -->
+
+<div class="section-card">
+<h3>Step 1: Create Index Schema</h3>
+<p>Copy <code>config/index_schemas/_template.yaml</code> to <code>config/index_schemas/&lt;name&gt;.yaml</code>.</p>
+<table>
+  <tr><th>Field</th><th>Required</th><th>Description</th></tr>
+  <tr><td><code>index_name</code></td><td>Yes</td><td>OpenSearch index name</td></tr>
+  <tr><td><code>alias</code></td><td>No</td><td>Production alias (fallback for index_name)</td></tr>
+  <tr><td><code>required_fields</code></td><td>Yes</td><td>Map of field name &rarr; {type, dimension?, space_type?}</td></tr>
+  <tr><td><code>metadata_fields</code></td><td>Yes</td><td>List of fields validated by tests 21-26</td></tr>
+  <tr><td><code>hnsw</code></td><td>Yes</td><td>{m, ef_construction} &mdash; must match index settings</td></tr>
+  <tr><td><code>languages</code></td><td>Yes</td><td>ISO code &rarr; {analyzer} for each language</td></tr>
+  <tr><td><code>embedding_model</code></td><td>Yes</td><td>{context_window, tokenizer}</td></tr>
+  <tr><td><code>expected_language_distribution</code></td><td>No</td><td>Enables test 07 (language distribution)</td></tr>
+  <tr><td><code>filter_validations</code></td><td>No</td><td>Term/range filter configs for tests 24-25</td></tr>
+</table>
+
+<h3>Step 2: (Optional) Create Golden Queries</h3>
+<p>Create <code>config/golden_queries/&lt;lang&gt;.yaml</code> for semantic recall tests (17-18).</p>
+
+<h3>Step 3: Run Tests</h3>
+<p><code>pytest tests/index/ --index-name=&lt;name&gt; --environment=qa --os-index=&lt;index&gt;</code></p>
+
+<h3>What Runs Without Optional Dependencies</h3>
+<table>
+  <tr><th>Dependency</th><th>Tests That Run Without It</th><th>Tests That Skip</th></tr>
+  <tr><td>No manifest</td><td>01-04, 07-09, 13-14, 16-20, 21-22, 24-25, 27-28</td><td>05-06, 08, 12, 15, 23</td></tr>
+  <tr><td>No embedding client</td><td>01-09, 12-25, 28</td><td>10-11, 26-27</td></tr>
+  <tr><td>No golden queries</td><td>01-16, 19-28</td><td>17-18</td></tr>
+</table>
+</div>
+
+<footer>
+  AALP Smoke Test Framework &mdash; VARS Smoke Tests &copy; Thomson Reuters 2026<br>
+  Strategy Document v1.0 (April 2026) | Framework: 70 tests, 100% strategy coverage
+</footer>
+
+</body>
+</html>

@@ -7,7 +7,7 @@ import pytest
 
 from vars_smoke.config import load_golden_queries
 
-pytestmark = [pytest.mark.index, pytest.mark.must_have]
+pytestmark = [pytest.mark.index, pytest.mark.must_have, pytest.mark.run(order=9)]
 
 
 def _recall_at_k(result_ids: list[str], relevant_ids: list[str], k: int = 10) -> float:
@@ -23,6 +23,8 @@ class TestHybridResilience:
     @pytest.mark.requires_embedding_client
     def test_27_hybrid_recall_meets_or_exceeds_components(self, os_client, os_index, config, require_embedding_client):
         """Test 27: Hybrid Recall@10 >= max(lexical, ANN) across all languages."""
+        if not config.has_passage_text or not config.has_embeddings:
+            pytest.skip("Hybrid test requires both passage_text and embedding fields")
         all_queries = []
         for lang in config.languages:
             all_queries.extend(load_golden_queries(lang))
@@ -39,17 +41,17 @@ class TestHybridResilience:
             # Lexical-only (BM25)
             lexical_body = {
                 "query": {"match": {"passage_text": q["query"]}},
-                "_source": ["source_doc_id"],
+                "_source": [config.source_doc_id_field],
                 "size": 10,
             }
             lexical_resp = os_client.search(os_index, lexical_body, size=10)
-            lexical_ids = [h["_source"].get("source_doc_id", "") for h in lexical_resp["hits"]["hits"]]
+            lexical_ids = [h["_source"].get(config.source_doc_id_field, "") for h in lexical_resp["hits"]["hits"]]
             lexical_recall = _recall_at_k(lexical_ids, relevant_ids)
 
             # ANN-only (kNN)
             vector = require_embedding_client.embed(q["query"])
-            ann_resp = os_client.knn_search(os_index, "passage_embedding", vector, k=10)
-            ann_ids = [h["_source"].get("source_doc_id", "") for h in ann_resp["hits"]["hits"]]
+            ann_resp = os_client.knn_search(os_index, config.embedding_field_name, vector, k=10)
+            ann_ids = [h["_source"].get(config.source_doc_id_field, "") for h in ann_resp["hits"]["hits"]]
             ann_recall = _recall_at_k(ann_ids, relevant_ids)
 
             # Hybrid (BM25 + kNN via bool should)
@@ -58,15 +60,15 @@ class TestHybridResilience:
                     "bool": {
                         "should": [
                             {"match": {"passage_text": q["query"]}},
-                            {"knn": {"passage_embedding": {"vector": vector, "k": 10}}},
+                            {"knn": {config.embedding_field_name: {"vector": vector, "k": 10}}},
                         ]
                     }
                 },
-                "_source": ["source_doc_id"],
+                "_source": [config.source_doc_id_field],
                 "size": 10,
             }
             hybrid_resp = os_client.search(os_index, hybrid_body, size=10)
-            hybrid_ids = [h["_source"].get("source_doc_id", "") for h in hybrid_resp["hits"]["hits"]]
+            hybrid_ids = [h["_source"].get(config.source_doc_id_field, "") for h in hybrid_resp["hits"]["hits"]]
             hybrid_recall = _recall_at_k(hybrid_ids, relevant_ids)
 
             best_component = max(lexical_recall, ann_recall)
@@ -82,22 +84,30 @@ class TestHybridResilience:
 
     def test_28_malformed_queries_return_valid_response(self, os_client, os_index, config):
         """Test 28: Edge-case queries return valid response (no 5xx, no timeout)."""
-        dim = config.embedding_dimension
-        edge_cases = [
-            ("empty_query", {"query": {"match": {"passage_text": ""}}}),
-            ("very_long_query", {"query": {"match": {"passage_text": "legal " * 2000}}}),
-            ("special_chars", {"query": {"match": {"passage_text": "§ 1983 & <script>alert('xss')</script>"}}}),
-            ("wrong_dim_vector", {
+        edge_cases = []
+
+        if config.has_passage_text:
+            edge_cases.extend([
+                ("empty_query", {"query": {"match": {"passage_text": ""}}}),
+                ("very_long_query", {"query": {"match": {"passage_text": "legal " * 2000}}}),
+                ("special_chars", {"query": {"match": {"passage_text": "§ 1983 & <script>alert('xss')</script>"}}}),
+            ])
+
+        if config.has_embeddings:
+            dim = config.embedding_dimension
+            edge_cases.append(("wrong_dim_vector", {
                 "query": {
                     "knn": {
-                        "passage_embedding": {
+                        config.embedding_field_name: {
                             "vector": [0.1] * (dim + 1),
                             "k": 5,
                         }
                     }
                 }
-            }),
-        ]
+            }))
+
+        if not edge_cases:
+            pytest.skip("No passage_text or embedding fields — edge-case queries not applicable")
 
         for name, body in edge_cases:
             try:

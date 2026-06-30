@@ -1,0 +1,103 @@
+index_name: "cases_headnotes_2026-06-02"
+alias: "cases_headnotes_v2"
+
+required_fields:
+  passage_text:
+    type: "text"
+  masked_text:
+    type: "text"
+  embedding:
+    type: "knn_vector"
+    dimension: 768
+    space_type: "innerproduct"
+  doc_guid:
+    type: "text"
+  doc_serial_number:
+    type: "text"
+  id:
+    type: "text"
+  chd_id:
+    type: "text"
+  ref_id:
+    type: "text"
+  idx:
+    type: "long"
+  collection_name:
+    type: "text"
+  source:
+    type: "text"
+  short_title:
+    type: "text"
+  court_line:
+    type: "text"
+  court_line_code:
+    type: "text"
+  decided_date:
+    type: "date"
+  firstline_cite:
+    type: "text"
+  legacy_id:
+    type: "text"
+  fermi_juris:
+    type: "text"
+  practice_areas:
+    type: "text"
+  classification_label:
+    type: "text"
+  citing_cases:
+    type: "text"
+  character_count:
+    type: "long"
+  word_count:
+    type: "long"
+  case_has_red_flag:
+    type: "boolean"
+  in_concurrence:
+    type: "boolean"
+  in_dissent:
+    type: "boolean"
+  is_reported:
+    type: "boolean"
+  indexed_xpath:
+    type: "text"
+  star_page_anchors:
+    type: "text"
+  sentences:
+    type: "object"
+  citations:
+    type: "nested"
+  key_numbers:
+    type: "nested"
+  legal_similarities:
+    type: "object"
+  statute_info:
+    type: "object"
+
+metadata_fields:
+  - "doc_guid"
+  - "doc_serial_number"
+  - "chd_id"
+  - "ref_id"
+  - "collection_name"
+  - "source"
+  - "court_line_code"
+  - "decided_date"
+  - "is_reported"
+  - "practice_areas"
+  - "classification_label"
+
+hnsw:
+  m: 16
+  ef_construction: 512
+
+languages:
+  en:
+    analyzer: "standard"
+
+embedding_model:
+  context_window: 512
+  tokenizer: "cl100k_base"
+
+filter_validations: {}
+expected_language_distribution:
+  en: 1.0

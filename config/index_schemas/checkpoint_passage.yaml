@@ -1,0 +1,79 @@
+index_name: "checkpoint_passage_2024-10-29"
+alias: "checkpoint_passage_v3.2"
+
+required_fields:
+  passage_text:
+    type: "text"
+  embedding:
+    type: "knn_vector"
+    dimension: 768
+    space_type: "innerproduct"
+  doc_guid:
+    type: "text"
+  id:
+    type: "text"
+  collection_name:
+    type: "text"
+  title:
+    type: "text"
+  database:
+    type: "text"
+  jurisdiction:
+    type: "text"
+  state_jurisdiction:
+    type: "text"
+  region:
+    type: "text"
+  royalty_code:
+    type: "text"
+  change_date:
+    type: "text"
+  index_terms:
+    type: "text"
+  masked_text:
+    type: "text"
+  indexed_xpaths:
+    type: "text"
+  xpaths:
+    type: "text"
+  section_texts:
+    type: "text"
+  section_heading:
+    type: "text"
+  toc_titles:
+    type: "text"
+  passage_number:
+    type: "long"
+  section_number:
+    type: "long"
+  section_passage_number:
+    type: "long"
+  gdp:
+    type: "boolean"
+
+metadata_fields:
+  - "doc_guid"
+  - "collection_name"
+  - "title"
+  - "database"
+  - "jurisdiction"
+  - "region"
+  - "change_date"
+  - "passage_number"
+  - "section_number"
+
+hnsw:
+  m: 16
+  ef_construction: 512
+
+languages:
+  en:
+    analyzer: "standard"
+
+embedding_model:
+  context_window: 512
+  tokenizer: "cl100k_base"
+
+filter_validations: {}
+expected_language_distribution:
+  en: 1.0

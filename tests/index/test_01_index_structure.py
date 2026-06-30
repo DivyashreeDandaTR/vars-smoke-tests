@@ -5,12 +5,14 @@ Wrong configuration here cascades into silent failures downstream.
 """
 import pytest
 
-pytestmark = [pytest.mark.index, pytest.mark.must_have]
+pytestmark = [pytest.mark.index, pytest.mark.must_have, pytest.mark.run(order=3)]
 
 
 def _extract_field_properties(mapping: dict, index: str) -> dict:
     """Navigate the mapping response to get field properties."""
-    index_mapping = mapping.get(index, mapping)
+    index_mapping = mapping.get(index)
+    if index_mapping is None:
+        index_mapping = next(iter(mapping.values()), mapping)
     if isinstance(index_mapping, dict) and "mappings" in index_mapping:
         return index_mapping["mappings"].get("properties", {})
     for key in index_mapping:
@@ -18,6 +20,14 @@ def _extract_field_properties(mapping: dict, index: str) -> dict:
         if isinstance(inner, dict) and "mappings" in inner:
             return inner["mappings"].get("properties", {})
     return {}
+
+
+def _find_embedding_field(config) -> str:
+    """Find the knn_vector field name from the schema's required_fields."""
+    for field_name, field_spec in config.required_fields.items():
+        if field_spec.get("type") in ("knn_vector", "knn_vector_field"):
+            return field_name
+    return "passage_embedding"
 
 
 class TestIndexStructure:
@@ -36,7 +46,10 @@ class TestIndexStructure:
                 continue
             expected_type = field_spec["type"]
             actual_type = properties[field_name].get("type", "")
-            if expected_type == "knn_vector":
+            if expected_type == "object":
+                if actual_type and actual_type != "object":
+                    wrong_type.append(f"{field_name}: expected object, got {actual_type}")
+            elif expected_type == "knn_vector":
                 if actual_type not in ("knn_vector", "knn_vector_field"):
                     wrong_type.append(f"{field_name}: expected knn_vector, got {actual_type}")
             elif actual_type != expected_type:
@@ -46,13 +59,16 @@ class TestIndexStructure:
         assert not wrong_type, f"Fields with wrong type: {wrong_type}"
 
     def test_02_passage_embedding_knn_vector_config(self, os_client, os_index, config):
-        """Test 2: passage_embedding is knn_vector with correct dimension and similarity space."""
+        """Test 2: The embedding field is knn_vector with correct dimension and similarity space."""
+        if not config.has_embeddings:
+            pytest.skip("No embedding field configured in schema")
         mapping = os_client.get_mapping(os_index)
         properties = _extract_field_properties(mapping, os_index)
 
-        emb = properties.get("passage_embedding", {})
+        emb_field = _find_embedding_field(config)
+        emb = properties.get(emb_field, {})
         assert emb.get("type") in ("knn_vector", "knn_vector_field"), (
-            f"passage_embedding type is '{emb.get('type')}', expected knn_vector"
+            f"{emb_field} type is '{emb.get('type')}', expected knn_vector"
         )
 
         actual_dim = emb.get("dimension")
@@ -100,9 +116,13 @@ class TestIndexStructure:
 
     def test_04_knn_enabled_and_hnsw_parameters(self, os_client, os_index, config):
         """Test 4: index.knn is enabled and HNSW parameters match build profile."""
+        if not config.has_embeddings:
+            pytest.skip("No embedding field configured in schema — KNN settings not applicable")
         settings = os_client.get_settings(os_index)
 
-        index_settings = settings.get(os_index, settings)
+        index_settings = settings.get(os_index)
+        if index_settings is None:
+            index_settings = next(iter(settings.values()))
         if isinstance(index_settings, dict) and "settings" in index_settings:
             index_settings = index_settings["settings"]
         idx = index_settings.get("index", {})
@@ -118,7 +138,8 @@ class TestIndexStructure:
 
         mapping = os_client.get_mapping(os_index)
         properties = _extract_field_properties(mapping, os_index)
-        emb = properties.get("passage_embedding", {})
+        emb_field = _find_embedding_field(config)
+        emb = properties.get(emb_field, {})
         method = emb.get("method", {})
         params = method.get("parameters", {})
 

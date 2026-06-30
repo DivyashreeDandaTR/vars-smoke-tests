@@ -4,36 +4,103 @@ alias: "cases_opinion_paras_v2"
 required_fields:
   passage_text:
     type: "text"
-  passage_embedding:
+  passage_text_non_normalized:
+    type: "text"
+  embedding:
     type: "knn_vector"
     dimension: 768
-    space_type: "l2"
+    space_type: "innerproduct"
   doc_guid:
-    type: "keyword"
-  source_doc_id:
-    type: "keyword"
-  lang:
-    type: "keyword"
-  case_id:
-    type: "keyword"
-  opinion_id:
-    type: "keyword"
-  section:
-    type: "keyword"
-  paragraph_number:
-    type: "integer"
+    type: "text"
+  doc_serial_number:
+    type: "text"
+  id:
+    type: "text"
+  collection_name:
+    type: "text"
+  source:
+    type: "text"
+  case_title:
+    type: "text"
+  short_title:
+    type: "text"
+  court_line:
+    type: "text"
+  court_line_code:
+    type: "text"
+  decided_date:
+    type: "date"
+  firstline_cite:
+    type: "text"
+  legacy_id:
+    type: "text"
+  fermi_juris:
+    type: "text"
+  practice_areas:
+    type: "text"
+  headtext:
+    type: "text"
+  masked_text:
+    type: "text"
+  section_id:
+    type: "long"
+  passage_index:
+    type: "long"
+  character_count:
+    type: "long"
+  word_count:
+    type: "long"
+  case_has_red_flag:
+    type: "boolean"
+  in_concurrence:
+    type: "boolean"
+  in_dissent:
+    type: "boolean"
+  is_reported:
+    type: "boolean"
+  indexed_xpath:
+    type: "text"
+  indexed_xpaths:
+    type: "text"
+  indent_left:
+    type: "text"
+  section_texts:
+    type: "text"
+  sentences:
+    type: "object"
+  sentence_offsets:
+    type: "object"
+  citations:
+    type: "object"
+  headers:
+    type: "object"
+  footnote_id:
+    type: "text"
+  footnote_references:
+    type: "object"
+  headnote_references:
+    type: "object"
+  case_history_offsets:
+    type: "object"
+  star_page_anchors:
+    type: "object"
 
 metadata_fields:
-  - "source_doc_id"
-  - "case_id"
-  - "opinion_id"
-  - "section"
-  - "paragraph_number"
-  - "lang"
+  - "doc_guid"
+  - "doc_serial_number"
+  - "collection_name"
+  - "source"
+  - "case_title"
+  - "court_line_code"
+  - "decided_date"
+  - "section_id"
+  - "passage_index"
+  - "is_reported"
+  - "practice_areas"
 
 hnsw:
   m: 16
-  ef_construction: 256
+  ef_construction: 512
 
 languages:
   en:

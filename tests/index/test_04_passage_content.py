@@ -8,7 +8,7 @@ import re
 import pytest
 import tiktoken
 
-pytestmark = [pytest.mark.index, pytest.mark.must_have]
+pytestmark = [pytest.mark.index, pytest.mark.must_have, pytest.mark.run(order=6)]
 
 XML_TAG_PATTERN = re.compile(
     r"<[a-zA-Z][^>]*>"    # opening/self-closing tags
@@ -29,6 +29,8 @@ class TestPassageContent:
     @pytest.mark.requires_manifest
     def test_12_content_coverage_ratio(self, os_client, os_index, config, require_manifest):
         """Test 12: Sum of chunk text per source / stripped XML text length between 0.95 and 1.10."""
+        if not config.has_passage_text:
+            pytest.skip("No passage_text field configured in schema")
         manifest = require_manifest
         coverage_min = config.threshold("content_coverage_min")
         coverage_max = config.threshold("content_coverage_max")
@@ -41,7 +43,7 @@ class TestPassageContent:
                 continue
 
             body = {
-                "query": {"term": {"source_doc_id": record.source_doc_id}},
+                "query": {"term": {f"{config.source_doc_id_field}.keyword": record.source_doc_id}},
                 "_source": ["passage_text"],
                 "size": 10000,
             }
@@ -62,8 +64,10 @@ class TestPassageContent:
             f"for {len(failures)} sources:\n" + "\n".join(failures[:10])
         )
 
-    def test_13_no_xml_tag_leakage(self, sampled_chunks):
+    def test_13_no_xml_tag_leakage(self, sampled_chunks, config):
         """Test 13: Regex against 500 sampled chunks finds no residual XML tags."""
+        if not config.has_passage_text:
+            pytest.skip("No passage_text field configured in schema")
         leaks = []
 
         for i, chunk in enumerate(sampled_chunks):
@@ -78,6 +82,8 @@ class TestPassageContent:
 
     def test_14_round_trip_retrievability(self, os_client, os_index, config):
         """Test 14: Sample 50 chunks, extract distinctive phrase, match_phrase must return self in top 3."""
+        if not config.has_passage_text:
+            pytest.skip("No passage_text field configured in schema")
         n = config.sampling_param("round_trip_sample_size")
         pass_rate = config.threshold("round_trip_pass_rate")
         min_pass = int(n * pass_rate)
@@ -118,13 +124,15 @@ class TestPassageContent:
 
     def test_15_citations_not_split_across_chunks(self, os_client, os_index, config, require_manifest):
         """Test 15: Citation spans lie wholly within a single chunk."""
+        if not config.has_passage_text:
+            pytest.skip("No passage_text field configured in schema")
         manifest = require_manifest
         sample_sources = manifest.records[:20]
         split_citations = []
 
         for record in sample_sources:
             body = {
-                "query": {"term": {"source_doc_id": record.source_doc_id}},
+                "query": {"term": {f"{config.source_doc_id_field}.keyword": record.source_doc_id}},
                 "_source": ["passage_text", "doc_guid"],
                 "size": 10000,
                 "sort": [{"paragraph_number": {"order": "asc", "unmapped_type": "integer"}}],
@@ -161,6 +169,8 @@ class TestPassageContent:
 
     def test_16_no_chunk_exceeds_embedding_context_window(self, sampled_chunks, config):
         """Test 16: Max token count is below embedding model context limit for every chunk."""
+        if not config.has_passage_text:
+            pytest.skip("No passage_text field configured in schema")
         emb_config = config.embedding_config
         context_window = emb_config.get("context_window", 512)
         tokenizer_name = emb_config.get("tokenizer", "cl100k_base")

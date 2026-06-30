@@ -104,3 +104,22 @@ class AWSClient:
 
     def sfn_describe_state_machine(self, state_machine_arn: str) -> dict:
         return self._sfn.describe_state_machine(stateMachineArn=state_machine_arn)
+
+    def ec2_describe_instance_type_offerings(
+        self,
+        instance_types: list[str],
+        location_type: str = "availability-zone",
+    ) -> list[dict]:
+        resp = self._ec2.describe_instance_type_offerings(
+            LocationType=location_type,
+            Filters=[{"Name": "instance-type", "Values": instance_types}],
+        )
+        return resp.get("InstanceTypeOfferings", [])
+
+    def service_quotas_get(self, service_code: str, quota_code: str) -> dict:
+        client = boto3.client("service-quotas", region_name=self.region)
+        return client.get_service_quota(ServiceCode=service_code, QuotaCode=quota_code)
+
+    def s3_get_bucket_lifecycle(self, bucket: str) -> list[dict]:
+        resp = self._s3.get_bucket_lifecycle_configuration(Bucket=bucket)
+        return resp.get("Rules", [])

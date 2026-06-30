@@ -9,24 +9,26 @@ import random
 import numpy as np
 import pytest
 
-pytestmark = [pytest.mark.index, pytest.mark.must_have]
+pytestmark = [pytest.mark.index, pytest.mark.must_have, pytest.mark.run(order=5)]
 
 
 class TestEmbeddingField:
 
     def test_09_sample_vectors_correct_dim_and_finite_norm(self, os_client, os_index, config):
         """Test 9: Random sample of 500 chunks all have correct dim, finite, non-zero L2 norm."""
+        if not config.has_embeddings:
+            pytest.skip("No embedding field configured in schema")
         n = config.sampling_param("random_sample_size")
-        chunks = os_client.sample_random_chunks(os_index, n=n, source_fields=["passage_embedding"])
+        chunks = os_client.sample_random_chunks(os_index, n=n, source_fields=[config.embedding_field_name])
         expected_dim = config.embedding_dimension
 
         bad_dim = []
         bad_norm = []
 
         for i, chunk in enumerate(chunks):
-            vec = chunk.get("passage_embedding")
+            vec = chunk.get(config.embedding_field_name)
             if vec is None:
-                bad_norm.append(f"chunk {i}: passage_embedding is null")
+                bad_norm.append(f"chunk {i}: {config.embedding_field_name} is null")
                 continue
 
             if len(vec) != expected_dim:
@@ -63,7 +65,7 @@ class TestEmbeddingField:
                 continue
 
             vector = require_embedding_client.embed(text)
-            results = os_client.knn_search(os_index, "passage_embedding", vector, k=1)
+            results = os_client.knn_search(os_index, config.embedding_field_name, vector, k=1)
             top_hits = results.get("hits", {}).get("hits", [])
 
             if top_hits and top_hits[0]["_source"].get("doc_guid") == expected_guid:
@@ -93,7 +95,7 @@ class TestEmbeddingField:
                     continue
 
                 vector = require_embedding_client.embed(text)
-                results = os_client.knn_search(os_index, "passage_embedding", vector, k=1)
+                results = os_client.knn_search(os_index, config.embedding_field_name, vector, k=1)
                 top_hits = results.get("hits", {}).get("hits", [])
 
                 if top_hits and top_hits[0]["_source"].get("doc_guid") == expected_guid:
